@@ -71,6 +71,6 @@ Folder `~/Desktop/Wep 3D Modeling/`:
 
 ## Constraints and risks
 
-- Disk: only about 17 GB free. Assets are capped at 2K textures, and render outputs stay under 2 GB.
+- Disk: about 55 GB free. Close-up surfaces use 4K textures, everything else 2K, and `assets/` + `out/` stay under 20 GB.
 - Render time: about 5–15 min per pano on the M4, so a full tour takes a few hours of rendering.
 - The blueprint is a phone photo with slight perspective, so measurements are about ±5 cm. The notes' numbers win.

@@ -18,7 +18,7 @@
 - Ceiling 2.60 m, interior partitions 0.10 m, façade 0.30 m, wardrobes 0.60 m deep.
 - Notes minimums: small bath width ≥ 1.20; big bath interior 1.60 (spec: "min 1.80, can be a bit narrower"); last bedroom bed 2.00 m.
 - Spots at 1.60 m eye height. Pano centre faces +y, so yaw 0 = plan up.
-- Textures 2K max, and total `assets/` + `out/` under 6 GB (17 GB disk free).
+- Textures 4K for floors, walls, wood and stone (close-up surfaces), 2K for everything else. Total `assets/` + `out/` under 20 GB (55 GB disk free).
 - Python files run under both system `python3` and Blender's bundled Python. Blender scripts add the repo root to `sys.path`.
 
 ## Review Focus
@@ -138,7 +138,7 @@
 - [ ] **Step 2: Run tests and see them fail.** Run `python3 -m unittest tests.test_fetch_assets -v`. Expected: ImportError.
 - [ ] **Step 3: Implement it** with `urllib.request`. Send a `User-Agent: wep-tour` header, because Poly Haven asks for one.
 - [ ] **Step 4: Run tests and see them pass.**
-- [ ] **Step 5: Download and check size.** Run `python3 tools/fetch_assets.py && du -sh assets`. Expected: finishes, size < 3G.
+- [ ] **Step 5: Download and check size.** Run `python3 tools/fetch_assets.py && du -sh assets`. Expected: finishes, size < 12G. `assets.json` sets `res` per entry ("4k" for floor, wall, wood and stone roles, "2k" for the rest).
 - [ ] **Step 6: Commit** with message `feat: free CC0 asset fetcher`.
 
 ### Task 5: Blender scene (geometry, materials, light, furniture)
