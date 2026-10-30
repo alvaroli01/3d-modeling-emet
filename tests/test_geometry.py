@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from plan.geometry import piece_box, wall_pieces
+from plan.geometry import offset_polygon, piece_box, wall_pieces
 
 WALL = {"id": "w", "a": [0, 0], "b": [4, 0], "thickness": 0.1}
 
@@ -39,6 +39,19 @@ class WallPiecesTest(unittest.TestCase):
         self.assertAlmostEqual(box["rot_z"], math.atan2(4, 3))
         for got, want in zip(box["center"], [1.5, 2, 1.3]):
             self.assertAlmostEqual(got, want)
+
+
+class OffsetPolygonTest(unittest.TestCase):
+    def test_square_grows_outward_either_winding(self):
+        sq = [[0, 0], [4, 0], [4, 3], [0, 3]]
+        want = [(-0.1, -0.1), (4.1, -0.1), (4.1, 3.1), (-0.1, 3.1)]
+        for poly, expect in ((sq, want), (sq[::-1], want[::-1])):
+            got = [tuple(round(c, 6) for c in p) for p in offset_polygon(poly, 0.1)]
+            self.assertEqual(got, [tuple(round(c, 6) for c in p) for p in expect])
+
+    def test_concave_corner_moves_inward_of_notch(self):
+        ell = [[0, 0], [2, 0], [2, 1], [1, 1], [1, 2], [0, 2]]
+        self.assertEqual([round(c, 6) for c in offset_polygon(ell, 0.1)[3]], [1.1, 1.1])
 
 
 if __name__ == "__main__":

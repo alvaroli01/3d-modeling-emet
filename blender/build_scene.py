@@ -1,0 +1,260 @@
+"""Build the 3D flat from plan/flat.json.
+
+Usage: blender -b -P blender/build_scene.py -- plan/flat.json out/flat.blend
+"""
+import json
+import math
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import bpy  # noqa: E402
+import numpy as np  # noqa: E402  (bundled with Blender)
+from mathutils import Vector  # noqa: E402
+
+from blender import furniture, materials as mt  # noqa: E402
+from blender.mesh import box, prism  # noqa: E402
+from plan.geometry import offset_polygon, piece_box, wall_pieces  # noqa: E402
+from plan.validate import load_plan, point_in_polygon, validate  # noqa: E402
+
+SUN_FROM = Vector((-0.55, -0.8, 0)).normalized()  # golden-hour sun from the south-west, through the façade windows
+WARM = (1.0, 0.82, 0.64)  # about 3000 K
+
+
+def collections(*names):
+    scene = bpy.context.scene
+    out = {}
+    for n in names:
+        c = bpy.data.collections.new(n)
+        scene.collection.children.link(c)
+        out[n] = c
+    return out
+
+
+def make_materials(assets):
+    a = lambda role: os.path.join(ROOT, "assets", assets[role]["id"])  # noqa: E731
+    s = lambda role: assets[role]["scale_m"]  # noqa: E731
+    return {
+        "stone": mt.pbr("stone", a("floor_stone"), s("floor_stone"), rough_mul=0.6),
+        "wood_floor": mt.pbr("wood_floor", a("floor_wood"), s("floor_wood")),
+        "plaster": mt.pbr("plaster", a("wall_plaster"), s("wall_plaster"), tint=(0.92, 0.9, 0.86), normal_strength=0.6, desaturate=True),
+        "ceiling": mt.pbr("ceiling", a("wall_plaster"), s("wall_plaster"), tint=(0.95, 0.94, 0.92), normal_strength=0.3, desaturate=True),
+        "travertine": mt.pbr("travertine", a("bath_wall"), s("bath_wall"), rough_mul=0.8),
+        "marble": mt.pbr("marble", a("counter"), s("counter"), rough_mul=0.5),
+        "oak": mt.pbr("oak", a("wood_oak"), s("wood_oak"), rough_mul=0.9),
+        "linen": mt.pbr("linen", a("linen"), s("linen"), tint=(0.82, 0.76, 0.66), desaturate=True),
+        "linen_dark": mt.pbr("linen_dark", a("linen"), s("linen"), tint=(0.38, 0.4, 0.33), desaturate=True),
+        "white_linen": mt.pbr("white_linen", a("linen"), s("linen"), tint=(1.0, 0.98, 0.94), desaturate=True),
+        "rug": mt.pbr("rug", a("linen"), 0.25, tint=(0.7, 0.62, 0.5), normal_strength=2.0, desaturate=True),
+        "leather": mt.pbr("leather", a("leather"), s("leather")),
+        "green": mt.paint("green", (0.035, 0.075, 0.05), rough=0.55),
+        "black": mt.paint("black", (0.015, 0.015, 0.015), rough=0.5),
+        "black_glass": mt.paint("black_glass", (0.01, 0.01, 0.012), rough=0.05, coat=1.0),
+        "ceramic": mt.paint("ceramic", (0.92, 0.92, 0.9), rough=0.08, coat=1.0),
+        "brass": mt.metal("brass", (0.78, 0.56, 0.3), rough=0.3),
+        "steel": mt.metal("steel", (0.75, 0.75, 0.74), rough=0.25),
+        "mirror": mt.metal("mirror", (0.95, 0.95, 0.95), rough=0.02),
+        "frame": mt.metal("frame", (0.03, 0.03, 0.03), rough=0.4),
+        "glass": mt.glass("glass"),
+        "door": mt.paint("door", (0.9, 0.88, 0.84), rough=0.35),
+    }
+
+
+def outline(plan):
+    """The flat's outer loop, chaining exterior wall centrelines end to end."""
+    same = lambda p, q: math.dist(p, q) < 1e-3  # noqa: E731
+    left = [w for w in plan["walls"] if w["kind"] == "exterior"]
+    first = left.pop(0)
+    pts, end = [list(first["a"])], first["b"]
+    while left:
+        nxt = next((w for w in left if same(w["a"], end) or same(w["b"], end)), None)
+        if nxt is None:
+            raise ValueError(f"exterior walls do not form a loop at {end}")
+        left.remove(nxt)
+        pts.append(list(end))
+        end = nxt["b"] if same(nxt["a"], end) else nxt["a"]
+    return pts
+
+
+def build_shell(plan, M, C):
+    ceiling = plan["ceiling"]
+    loop = outline(plan)
+    prism("floor_slab", loop, -0.2, 0.0, M["stone"], C["Floors"])
+    prism("ceiling_slab", loop, ceiling, ceiling + 0.2, M["ceiling"], C["Ceilings"])
+    floor_mat = {"wood": M["wood_floor"]}
+    for r in plan["rooms"]:
+        if r["floor"] in floor_mat:  # stone is the slab itself; wood rooms get an overlay that runs under the walls
+            prism(f"floor_{r['id']}", offset_polygon(r["polygon"], 0.04), 0.0, 0.004, floor_mat[r["floor"]], C["Floors"])
+
+    baths = [r["polygon"] for r in plan["rooms"] if r["floor"] == "tile"]
+    for w in plan["walls"]:
+        for i, piece in enumerate(wall_pieces(w, plan["openings"], ceiling)):
+            b = piece_box(w, piece)
+            ob = box(f"wall_{w['id']}_{i}", b["center"], b["size"], b["rot_z"], M["plaster"], C["Walls"], bevel=0.003)
+            ob.data.materials.append(M["travertine"])
+            for poly in ob.data.polygons:  # faces looking into a bathroom are travertine
+                probe = poly.center + poly.normal * 0.08
+                if abs(poly.normal.z) < 0.5 and any(point_in_polygon((probe.x, probe.y), bp) for bp in baths):
+                    poly.material_index = 1
+
+
+def build_openings(plan, M, C):
+    walls = {w["id"]: w for w in plan["walls"]}
+    for o in plan["openings"]:
+        w = walls[o["wall"]]
+        length = math.dist(w["a"], w["b"])
+        ux, uy = (w["b"][0] - w["a"][0]) / length, (w["b"][1] - w["a"][1]) / length
+        rot = math.atan2(uy, ux)
+        mid = o["offset"] + o["width"] / 2
+        cx, cy = w["a"][0] + ux * mid, w["a"][1] + uy * mid
+        z0, z1 = o["sill"], o["head"]
+        if o["type"] in ("window", "balcony_door"):
+            fw, fd = 0.05, 0.07
+            for name, (dx, dz, sx, sz) in {
+                "l": (-o["width"] / 2 + fw / 2, (z0 + z1) / 2, fw, z1 - z0),
+                "r": (o["width"] / 2 - fw / 2, (z0 + z1) / 2, fw, z1 - z0),
+                "b": (0, z0 + fw / 2, o["width"], fw),
+                "t": (0, z1 - fw / 2, o["width"], fw),
+            }.items():
+                box(f"{o['id']}_frame_{name}", (cx + ux * dx, cy + uy * dx, dz), (sx, fd, sz), rot, M["frame"], C["Openings"], 0.002)
+            if o["width"] > 1.0:
+                box(f"{o['id']}_mullion", (cx, cy, (z0 + z1) / 2), (0.04, fd, z1 - z0), rot, M["frame"], C["Openings"], 0.002)
+            box(f"{o['id']}_glass", (cx, cy, (z0 + z1) / 2), (o["width"] - 0.02, 0.012, z1 - z0 - 0.02), rot, M["glass"], C["Openings"])
+            if o["sill"] > 0:
+                box(f"{o['id']}_sill", (cx, cy, z0 - 0.015), (o["width"] + 0.06, w["thickness"] + 0.04, 0.03), rot, M["marble"], C["Openings"], 0.003)
+        else:
+            # interior doors stand open at 90 degrees so the tour can see through; the entry door is shut
+            nx, ny = -uy, ux
+            hx, hy = w["a"][0] + ux * (o["offset"] + 0.02), w["a"][1] + uy * (o["offset"] + 0.02)
+            leaf = o["width"] - 0.04
+            if o["id"] == "door_entry":
+                box(o["id"] + "_leaf", (cx, cy, z1 / 2), (leaf, 0.045, z1 - 0.01), rot, M["oak"], C["Openings"], 0.002)
+            else:
+                box(o["id"] + "_leaf", (hx + nx * leaf / 2, hy + ny * leaf / 2, z1 / 2), (leaf, 0.04, z1 - 0.01),
+                    rot + math.pi / 2, M["door"], C["Openings"], 0.002)
+
+
+def sun_in_hdri(path):
+    """Direction towards the brightest pixel of an equirectangular HDRI, in Blender's world mapping."""
+    img = bpy.data.images.load(path, check_existing=True)
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    lum = px.reshape(h, w, 4)[:, :, :3].sum(axis=2)
+    row, col = np.unravel_index(int(lum.argmax()), lum.shape)
+    phi, theta = ((col + 0.5) / w - 0.5) * 2 * math.pi, ((row + 0.5) / h - 0.5) * math.pi
+    return img, Vector((-math.cos(theta) * math.cos(phi), math.cos(theta) * math.sin(phi), math.sin(theta)))
+
+
+def build_light(plan, assets, C):
+    scene = bpy.context.scene
+    img, sun_tex = sun_in_hdri(os.path.join(ROOT, "assets", assets["sky"]["id"],
+                                            next(f for f in os.listdir(os.path.join(ROOT, "assets", assets["sky"]["id"])) if f.endswith(".hdr"))))
+    # rotate the sky so its sun sits in SUN_FROM's direction, keeping the HDRI's own (low) elevation
+    alpha = math.atan2(sun_tex.y, sun_tex.x) - math.atan2(SUN_FROM.y, SUN_FROM.x)
+    elev = math.asin(max(min(sun_tex.z, 1), -1))
+    world = bpy.data.worlds.new("sky")
+    scene.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    coord, mapping = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeMapping")
+    env, bg, out = nt.nodes.new("ShaderNodeTexEnvironment"), nt.nodes.new("ShaderNodeBackground"), nt.nodes.new("ShaderNodeOutputWorld")
+    clamp = nt.nodes.new("ShaderNodeVectorMath")
+    clamp.operation, clamp.inputs[1].default_value = "MINIMUM", (4.0, 4.0, 4.0)  # the sun lamp replaces the HDRI's sun disc
+    env.image = img
+    mapping.inputs["Rotation"].default_value[2] = alpha
+    nt.links.new(coord.outputs["Generated"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], env.inputs["Vector"])
+    nt.links.new(env.outputs["Color"], clamp.inputs[0])
+    nt.links.new(clamp.outputs["Vector"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = 2.5
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy, sun.color, sun.angle = 12.0, (1.0, 0.7, 0.45), math.radians(0.8)
+    ob = bpy.data.objects.new("sun", sun)
+    elev = max(elev, math.radians(9))  # the HDRI sun sits ~2 deg up; 9 deg throws long golden patches onto the floor
+    towards = Vector((SUN_FROM.x * math.cos(elev), SUN_FROM.y * math.cos(elev), math.sin(elev)))
+    ob.rotation_euler = (-towards).to_track_quat("-Z", "Y").to_euler()
+    C["Lights"].objects.link(ob)
+
+    for r in plan["rooms"]:  # soft warm ceiling light per room, on as dusk starts
+        xs, ys = [p[0] for p in r["polygon"]], [p[1] for p in r["polygon"]]
+        area = 0.5 * abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(r["polygon"], r["polygon"][1:] + r["polygon"][:1])))
+        light = bpy.data.lights.new("ceil_" + r["id"], "AREA")
+        light.shape, light.size, light.size_y = "RECTANGLE", min(1.2, (max(xs) - min(xs)) * 0.5), min(1.2, (max(ys) - min(ys)) * 0.5)
+        light.energy, light.color = 12 + 3 * area, WARM
+        ob = bpy.data.objects.new("ceil_" + r["id"], light)
+        spot = next((s["pos"] for s in plan["spots"] if s["room"] == r["id"]), None)
+        x, y = spot if spot else ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+        ob.location = (x, y, plan["ceiling"] - 0.01)
+        C["Lights"].objects.link(ob)
+    return elev
+
+
+def render_settings(samples=64):
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    try:
+        prefs.compute_device_type = "METAL"
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = True
+        scene.cycles.device = "GPU"
+    except TypeError:
+        scene.cycles.device = "CPU"
+    c = scene.cycles
+    c.samples, c.use_denoising, c.max_bounces, c.caustics_reflective, c.caustics_refractive = samples, True, 10, False, False
+    c.sample_clamp_indirect = 8.0
+    c.film_exposure = 1.7
+    view = scene.view_settings
+    for vt in ("AgX", "Filmic"):
+        try:
+            view.view_transform = vt
+            break
+        except TypeError:
+            pass
+    for look in ("AgX - Medium High Contrast", "Medium High Contrast"):
+        try:
+            view.look = look
+            break
+        except TypeError:
+            pass
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:]
+    plan_path, out_path = argv[0], argv[1]
+    plan = load_plan(plan_path)
+    errors = validate(plan)
+    if errors:
+        sys.exit("plan has errors:\n" + "\n".join(errors))
+    with open(os.path.join(ROOT, "assets.json"), encoding="utf-8") as f:
+        assets = json.load(f)
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    C = collections("Walls", "Floors", "Ceilings", "Openings", "Furniture", "Lights", "Spots")
+    M = make_materials(assets)
+    furniture.CEILING = plan["ceiling"]
+    build_shell(plan, M, C)
+    build_openings(plan, M, C)
+    for item in plan["furniture"]:
+        furniture.place(item, M, C["Furniture"], assets, ROOT)
+    elev = build_light(plan, assets, C)
+    for s in plan["spots"]:
+        e = bpy.data.objects.new("spot_" + s["id"], None)
+        e.location = (s["pos"][0], s["pos"][1], 1.6)
+        C["Spots"].objects.link(e)
+    render_settings()
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out_path))
+    print(f"built {out_path}: {len(bpy.data.objects)} objects, sun elevation {math.degrees(elev):.1f} deg")
+
+
+if __name__ == "__main__":
+    main()
