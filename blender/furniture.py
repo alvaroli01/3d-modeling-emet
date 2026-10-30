@@ -51,33 +51,68 @@ def wardrobe(f):
     f.part((0, 0, h + (CEILING - h) / 2), (w, d, CEILING - h), "plaster", 0.0)  # filler up to the ceiling
 
 
+def shaker(f, x, y_front, z0, z1, width, pull="bar"):
+    """Shaker door on a cabinet face at local y_front: flat panel, raised 6 cm frame, brass pull."""
+    h, t = z1 - z0, 0.06
+    zc = (z0 + z1) / 2
+    f.part((x, y_front - 0.009, zc), (width - 0.004, 0.018, h - 0.004), "green", 0.002)
+    for dx in (-(width / 2 - t / 2), width / 2 - t / 2):  # stiles
+        f.part((x + dx, y_front - 0.022, zc), (t, 0.01, h - 0.006), "green", 0.002)
+    for dz in (-(h / 2 - t / 2), h / 2 - t / 2):  # rails
+        f.part((x, y_front - 0.022, zc + dz), (width - 2 * t, 0.01, t), "green", 0.002)
+    if pull == "bar":
+        f.part((x, y_front - 0.04, z1 - 0.07), (min(0.3, width * 0.5), 0.014, 0.012), "brass", 0.004)
+    elif pull == "knob":
+        f.cyl((x + width / 2 - 0.08, y_front - 0.035, z1 - 0.1), 0.014, 0.025, "brass")
+
+
 def kitchen_run(f):
     w, d = f.w, f.d
-    f.part((0, 0.02, 0.05), (w, d - 0.08, 0.1), "black", 0.0)
-    for i, x in enumerate([-w / 2 + 0.3 + k * 0.6 for k in range(int(w / 0.6))]):
-        f.part((x, 0, 0.485), (0.596, d - 0.02, 0.77), "green", 0.002)
-        f.part((x, -d / 2 - 0.005, 0.8), (0.3, 0.015, 0.012), "brass", 0.002)
-    f.part((0, 0, 0.885), (w, d + 0.02, 0.03), "marble", 0.003)
-    f.part((0, d / 2 - 0.01, 1.2), (w, 0.02, 0.6), "marble", 0.0)  # splashback
-    f.part((w / 2 - 0.55, -0.02, 0.902), (0.6, 0.5, 0.006), "black_glass", 0.002)  # hob
-    f.part((-w / 2 + 0.75, -0.02, 0.9), (0.55, 0.42, 0.008), "steel", 0.002)  # sink rim
-    f.cyl((-w / 2 + 0.75, 0.17, 1.05), 0.012, 0.3, "brass")
-    for z in (1.55, 1.9):  # open oak shelves like the reference image
-        f.part((0.1, d / 2 - 0.15, z), (w * 0.55, 0.28, 0.03), "oak", 0.003)
-    f.part((w / 2 - 0.55, d / 2 - 0.25, 1.95), (0.55, 0.4, 0.6), "black", 0.003)  # extractor hood
+    f.part((0, 0.03, 0.05), (w, d - 0.08, 0.1), "black", 0.0)  # recessed plinth
+    f.part((0, 0.01, 0.49), (w, d - 0.04, 0.78), "green", 0.002)  # carcass
+    n = int(round(w / 0.6))
+    for k in range(n):
+        x = -w / 2 + w / n * (k + 0.5)
+        if k == n - 1:  # pan drawers under the hob
+            shaker(f, x, -d / 2 + 0.02, 0.1, 0.42, w / n)
+            shaker(f, x, -d / 2 + 0.02, 0.42, 0.66, w / n)
+            shaker(f, x, -d / 2 + 0.02, 0.66, 0.87, w / n)
+        else:
+            shaker(f, x, -d / 2 + 0.02, 0.1, 0.87, w / n, pull="knob")
+    f.part((0, -0.01, 0.89), (w + 0.01, d + 0.03, 0.04), "marble", 0.004)
+    f.part((0, d / 2 - 0.01, 1.21), (w, 0.02, 0.6), "marble", 0.0)  # splashback
+    hx = w / 2 - w / n / 2
+    f.part((hx, -0.02, 0.912), (0.58, 0.5, 0.006), "black_glass", 0.002)  # induction hob
+    sx = -w / 2 + w / n * 1.0
+    f.part((sx, -0.02, 0.905), (0.5, 0.4, 0.012), "steel", 0.002)  # undermount sink rim
+    f.cyl((sx, d / 2 - 0.08, 1.06), 0.012, 0.32, "brass")
+    f.part((sx, d / 2 - 0.15, 1.21), (0.02, 0.16, 0.015), "brass", 0.004)  # spout
+    for z in (1.55, 1.88):  # open oak shelves like the reference image
+        f.part((-w * 0.15, d / 2 - 0.13, z), (w * 0.5, 0.25, 0.035), "oak", 0.004)
+    f.part((hx, d / 2 - 0.25, 1.62), (0.62, 0.48, 0.06), "black", 0.003)  # hood canopy
+    f.part((hx, d / 2 - 0.15, (1.65 + CEILING) / 2), (0.3, 0.28, CEILING - 1.65), "black", 0.003)  # chimney
 
 
 def island(f):
     w, d = f.w, f.d
-    f.part((0, 0.1, 0.05), (w - 0.1, d - 0.3, 0.1), "black", 0.0)
-    f.part((0, 0.08, 0.49), (w, d - 0.25, 0.78), "green", 0.003)
-    f.part((0, -0.02, 0.9), (w + 0.04, d + 0.04, 0.04), "marble", 0.004)
+    body = d - 0.28  # 28 cm worktop overhang on the stool side (front)
+    yb = 0.14
+    f.part((0, yb + 0.02, 0.05), (w - 0.12, body - 0.08, 0.1), "black", 0.0)
+    f.part((0, yb, 0.49), (w - 0.08, body, 0.78), "green", 0.002)
+    for k in range(3):  # doors on the kitchen side (back, +y)
+        x = -w / 2 + 0.04 + (w - 0.08) / 3 * (k + 0.5)
+        f.it_rot, f.rot = f.rot, f.rot + math.pi
+        shaker(f, -x, -(yb + body / 2), 0.1, 0.87, (w - 0.08) / 3)
+        f.rot = f.it_rot
+    f.part((0, 0, 0.9), (w, d, 0.04), "marble", 0.004)
+    for x in (-w / 2 + 0.02, w / 2 - 0.02):  # marble waterfall ends
+        f.part((x, 0, 0.45), (0.04, d, 0.86), "marble", 0.004)
 
 
 def tall_unit(f):
-    f.part((0, 0, f.h / 2), (f.w, f.d, f.h), "green", 0.003)
+    f.part((0, 0.01, f.h / 2), (f.w, f.d - 0.02, f.h), "green", 0.003)
     for x in (-f.w / 4, f.w / 4):
-        f.part((x, -f.d / 2 - 0.01, 1.05), (0.012, 0.02, 0.35), "brass", 0.003)
+        shaker(f, x, -f.d / 2 + 0.02, 0.05, f.h - 0.02, f.w / 2, pull="knob")
     f.part((0, 0, f.h + (CEILING - f.h) / 2), (f.w, f.d, CEILING - f.h), "plaster", 0.0)
 
 
@@ -252,15 +287,17 @@ def import_bk(item, path, coll):
     w, d, h = item["size"]
     ratio = max((hi.x - lo.x) / w, (hi.y - lo.y) / d, (hi.z - lo.z) / h) if item.get("fit") else 1.0
     scale = 1 / ratio if ratio > 1.1 or item.get("fit") == "exact" else 1.0
-    if item.get("fit") == "height":  # curtains: match the drop to the ceiling, keep their own width
+    shape = Matrix.Identity(4)
+    if item.get("fit") == "height":  # curtains: drop to the ceiling, then gather the width to the slot (drawn back)
         scale = h / (hi.z - lo.z)
+        shape = Matrix.Diagonal((w / ((hi.x - lo.x) * scale), 1, 1, 1))
     flip = Matrix.Rotation(math.pi, 4, "X") if item.get("flip") else Matrix.Identity(4)
     roots = [o for o in objs if o.parent is None or o.parent not in objs]
     centre = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, hi.z if item.get("flip") else lo.z))
     rot = math.radians(item.get("rot", 0))
     for o in roots:  # scale and rotate about the model's floor centre, then move it to the item
         o.matrix_world = (Matrix.Translation(Vector((*item["pos"], item.get("z", 0.0))))
-                          @ Matrix.Rotation(rot, 4, "Z") @ Matrix.Scale(scale, 4) @ flip
+                          @ Matrix.Rotation(rot, 4, "Z") @ shape @ Matrix.Scale(scale, 4) @ flip
                           @ Matrix.Translation(-centre) @ o.matrix_world)
     if item["asset"] == "bk:pendant":
         bpy.context.view_layer.update()
@@ -276,7 +313,7 @@ def import_bk(item, path, coll):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_")
-            and name not in ("box", "cylinder", "import_model", "import_bk", "Item", "Vector", "Matrix")}
+            and name not in ("box", "cylinder", "import_model", "import_bk", "shaker", "Item", "Vector", "Matrix")}
 
 
 def place(item, mats, coll, assets, root):

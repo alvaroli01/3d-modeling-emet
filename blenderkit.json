@@ -63,5 +63,25 @@
   "id": "81d0ddb7-6dce-4f1b-93be-79bd1abf6b67",
   "name": "Indoor Snake Plant",
   "license": "royalty_free"
+ },
+ "fruit_bowl": {
+  "id": "4a12737d-2a32-4da8-898d-bce4dbff20b2",
+  "name": "Simple Fruit Bowl",
+  "license": "royalty_free"
+ },
+ "boards": {
+  "id": "ffb1c920-c827-469d-bc3d-8ee115608cf5",
+  "name": "SJ-wood serve   set 01",
+  "license": "royalty_free"
+ },
+ "art_tree": {
+  "id": "63586977-c4aa-443d-b6db-a2b970595b53",
+  "name": "Tree painting",
+  "license": "cc_zero"
+ },
+ "art_line": {
+  "id": "9491d391-c196-46b6-b575-eb8a3772e3ec",
+  "name": "Vectorial Painting Wall Art/Canvas Frame",
+  "license": "royalty_free"
  }
 }
