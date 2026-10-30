@@ -7,7 +7,7 @@ import math
 import os
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from blender.mesh import box, cylinder
 
@@ -233,8 +233,50 @@ def import_model(item, path, coll, size):
         coll.objects.link(ob)
 
 
+def _bounds(objs):
+    pts = [o.matrix_world @ Vector(c) for o in objs if o.type == "MESH" for c in o.bound_box]
+    return (Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))),
+            Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts))))
+
+
+def import_bk(item, path, coll):
+    """Append a BlenderKit model at its real-world size, rotate it to the item, and set it on the floor
+    (or at item["z"], for decor on a table or counter). Shrinks it only if it is >10% bigger than the slot."""
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        dst.objects = list(src.objects)
+    objs = [o for o in dst.objects if o is not None and o.type not in ("CAMERA", "LIGHT")]
+    for o in objs:
+        coll.objects.link(o)
+    bpy.context.view_layer.update()
+    lo, hi = _bounds(objs)
+    w, d, h = item["size"]
+    ratio = max((hi.x - lo.x) / w, (hi.y - lo.y) / d, (hi.z - lo.z) / h) if item.get("fit") else 1.0
+    scale = 1 / ratio if ratio > 1.1 or item.get("fit") == "exact" else 1.0
+    if item.get("fit") == "height":  # curtains: match the drop to the ceiling, keep their own width
+        scale = h / (hi.z - lo.z)
+    flip = Matrix.Rotation(math.pi, 4, "X") if item.get("flip") else Matrix.Identity(4)
+    roots = [o for o in objs if o.parent is None or o.parent not in objs]
+    centre = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, hi.z if item.get("flip") else lo.z))
+    rot = math.radians(item.get("rot", 0))
+    for o in roots:  # scale and rotate about the model's floor centre, then move it to the item
+        o.matrix_world = (Matrix.Translation(Vector((*item["pos"], item.get("z", 0.0))))
+                          @ Matrix.Rotation(rot, 4, "Z") @ Matrix.Scale(scale, 4) @ flip
+                          @ Matrix.Translation(-centre) @ o.matrix_world)
+    if item["asset"] == "bk:pendant":
+        bpy.context.view_layer.update()
+        lo, hi = _bounds(objs)
+        drop = CEILING - hi.z
+        for o in roots:
+            o.location.z += drop
+        light = bpy.data.lights.new(item["id"] + "_bulb", "POINT")
+        light.energy, light.color, light.shadow_soft_size = 40, (1.0, 0.72, 0.45), 0.04
+        ob = bpy.data.objects.new(item["id"] + "_bulb", light)
+        ob.location = (*item["pos"], lo.z + drop + 0.12)
+        coll.objects.link(ob)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_")
-            and name not in ("box", "cylinder", "import_model", "Item", "Vector")}
+            and name not in ("box", "cylinder", "import_model", "import_bk", "Item", "Vector", "Matrix")}
 
 
 def place(item, mats, coll, assets, root):
@@ -243,6 +285,11 @@ def place(item, mats, coll, assets, root):
         if name not in BUILDERS:
             raise KeyError(f"{item['id']}: no builder for proc:{name}")
         BUILDERS[name](Item(item, mats, coll))
+    elif kind == "bk":
+        path = os.path.join(root, "assets", "bk", f"{name}.blend")
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"{item['id']}: {path} missing (run blender -b -P tools/fetch_blenderkit.py)")
+        import_bk(item, path, coll)
     elif kind == "model":
         entry = assets[name]
         folder = os.path.join(root, "assets", entry["id"])

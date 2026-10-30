@@ -182,17 +182,17 @@ def build_light(plan, assets, C):
     ob.rotation_euler = (-towards).to_track_quat("-Z", "Y").to_euler()
     C["Lights"].objects.link(ob)
 
-    for r in plan["rooms"]:  # soft warm ceiling light per room, on as dusk starts
+    for r in plan["rooms"]:  # soft warm ceiling light over each tour spot (room centre if none), on as dusk starts
         xs, ys = [p[0] for p in r["polygon"]], [p[1] for p in r["polygon"]]
         area = 0.5 * abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(r["polygon"], r["polygon"][1:] + r["polygon"][:1])))
-        light = bpy.data.lights.new("ceil_" + r["id"], "AREA")
-        light.shape, light.size, light.size_y = "RECTANGLE", min(1.2, (max(xs) - min(xs)) * 0.5), min(1.2, (max(ys) - min(ys)) * 0.5)
-        light.energy, light.color = 12 + 3 * area, WARM
-        ob = bpy.data.objects.new("ceil_" + r["id"], light)
-        spot = next((s["pos"] for s in plan["spots"] if s["room"] == r["id"]), None)
-        x, y = spot if spot else ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
-        ob.location = (x, y, plan["ceiling"] - 0.01)
-        C["Lights"].objects.link(ob)
+        spots = [s["pos"] for s in plan["spots"] if s["room"] == r["id"]] or [((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)]
+        for i, (x, y) in enumerate(spots):
+            light = bpy.data.lights.new(f"ceil_{r['id']}_{i}", "AREA")
+            light.shape, light.size, light.size_y = "RECTANGLE", 0.8, 0.8
+            light.energy, light.color = (12 + 3 * area) * 1.3 / len(spots), WARM
+            ob = bpy.data.objects.new(f"ceil_{r['id']}_{i}", light)
+            ob.location = (x, y, plan["ceiling"] - 0.01)
+            C["Lights"].objects.link(ob)
     return elev
 
 

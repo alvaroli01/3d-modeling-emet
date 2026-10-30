@@ -1,0 +1,67 @@
+{
+ "sofa": {
+  "id": "83908c04-8235-414f-80f6-d5f4be799502",
+  "name": "Sofa Tarantino",
+  "license": "royalty_free"
+ },
+ "dining_chair": {
+  "id": "7df8d9e2-7b69-4859-8fc6-6c886b45ec4f",
+  "name": "Madrid Dining Chair",
+  "license": "royalty_free"
+ },
+ "dining_table": {
+  "id": "3524fa7f-03da-4318-b237-959fe84fcb1e",
+  "name": "Arlos Dining Table",
+  "license": "royalty_free"
+ },
+ "stool": {
+  "id": "5e6cf076-7d2c-4f84-affc-410e4633939f",
+  "name": "High Bar Chair",
+  "license": "royalty_free"
+ },
+ "pendant": {
+  "id": "f40f1b2c-0305-4672-b3be-4453f6cce7e4",
+  "name": "Black pendant light",
+  "license": "royalty_free"
+ },
+ "curtain": {
+  "id": "1d412d72-3253-449c-848b-6dfd5f3d3eed",
+  "name": "Gray linen curtain",
+  "license": "royalty_free"
+ },
+ "bed": {
+  "id": "d22e834a-a145-4c55-89a1-6d191cd71e06",
+  "name": "Bed 4",
+  "license": "royalty_free"
+ },
+ "vase": {
+  "id": "05f98df6-4964-4e1d-867b-159613861fdd",
+  "name": "Ceramic Vase 04",
+  "license": "cc_zero"
+ },
+ "vase_branches": {
+  "id": "29701803-61e0-4bfb-a141-da3d99af3101",
+  "name": "Deco Vase",
+  "license": "royalty_free"
+ },
+ "books": {
+  "id": "21733b10-75b3-4315-ad5d-d0dba6976f6e",
+  "name": "Individual Book Collection 1",
+  "license": "royalty_free"
+ },
+ "kettle": {
+  "id": "e75a6eeb-92cb-492a-97ba-857b0dab6429",
+  "name": "Electric Kettle",
+  "license": "royalty_free"
+ },
+ "plant_tall": {
+  "id": "b2089c42-d9b2-4a0d-bb8f-aa01f0c16ff8",
+  "name": "Plants Bird Of ParadiseBird Vase",
+  "license": "royalty_free"
+ },
+ "plant_small": {
+  "id": "81d0ddb7-6dce-4f1b-93be-79bd1abf6b67",
+  "name": "Indoor Snake Plant",
+  "license": "royalty_free"
+ }
+}
