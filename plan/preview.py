@@ -28,8 +28,9 @@ def render_svg(plan, px_per_m=80):
         out.append(f'<polygon points="{" ".join(xy(p) for p in r["polygon"])}" fill="#f4efe6" stroke="#ccc"/>')
     for f in plan.get("furniture", []):
         w, d = f["size"][0], f["size"][1]
+        fill, stroke = ("#888", "#222") if f["asset"] == "proc:column" else ("none", "#d33")
         out.append(f'<rect x="{-w / 2 * px_per_m:.1f}" y="{-d / 2 * px_per_m:.1f}" width="{w * px_per_m:.1f}" '
-                   f'height="{d * px_per_m:.1f}" fill="none" stroke="#d33" '
+                   f'height="{d * px_per_m:.1f}" fill="{fill}" stroke="{stroke}" '
                    f'transform="translate({xy(f["pos"])}) rotate({-f.get("rot", 0)})"><title>{f["id"]}</title></rect>')
     walls = {w["id"]: w for w in plan["walls"]}
     for w in plan["walls"]:

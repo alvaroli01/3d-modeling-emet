@@ -26,7 +26,8 @@
     {"id": "i_b0",     "a": [7.56, 11.98],"b": [9.85, 11.98],"thickness": 0.1,  "kind": "interior"},
     {"id": "i_be",     "a": [9.85, 11.98],"b": [10.42, 15.27],"thickness": 0.1, "kind": "interior"},
     {"id": "i_bm",     "a": [7.56, 13.57],"b": [10.12, 13.57],"thickness": 0.1, "kind": "interior"},
-    {"id": "i_mb",     "a": [7.56, 15.27],"b": [11.3, 15.27],"thickness": 0.1,  "kind": "interior"}
+    {"id": "i_mb",     "a": [7.56, 15.27],"b": [10.42, 15.27],"thickness": 0.1, "kind": "interior"},
+    {"id": "i_mw",     "a": [10.42, 15.27],"b": [10.98, 18.95],"thickness": 0.1, "kind": "interior"}
   ],
   "openings": [
     {"id": "win_d1",  "wall": "x_s",  "type": "window",       "offset": 0.6,  "width": 2.4,  "sill": 0.9,  "head": 2.3},
@@ -42,7 +43,7 @@
     {"id": "door_d2", "wall": "i_d2_b", "type": "door",       "offset": 0.5,  "width": 0.75, "sill": 0,    "head": 2.1},
     {"id": "door_b2", "wall": "i_be",   "type": "door",       "offset": 0.5,  "width": 0.7,  "sill": 0,    "head": 2.1},
     {"id": "door_en", "wall": "i_mb",   "type": "door",       "offset": 0.19, "width": 0.65, "sill": 0,    "head": 2.1},
-    {"id": "door_m",  "wall": "i_mb",   "type": "door",       "offset": 2.9,  "width": 0.75, "sill": 0,    "head": 2.1}
+    {"id": "door_m",  "wall": "i_mw",   "type": "door",       "offset": 2.31, "width": 0.7,  "sill": 0,    "head": 2.1}
   ],
   "rooms": [
     {"id": "salon",  "name": "Salón · comedor · cocina", "floor": "stone",
@@ -54,13 +55,15 @@
     {"id": "dorm2",  "name": "Dormitorio 2", "floor": "wood",
      "polygon": [[4.1, 7.77], [6.17, 7.77], [6.17, 11.855], [4.1, 11.855]]},
     {"id": "pasillo","name": "Pasillo", "floor": "stone",
-     "polygon": [[6.27, 10.71], [10.45, 10.71], [11.27, 15.22], [10.46, 15.22], [9.9, 11.93], [7.56, 11.93], [7.56, 11.86], [6.27, 11.86]]},
+     "polygon": [[6.27, 10.71], [10.45, 10.71], [11.945, 18.95], [11.03, 18.95], [10.47, 15.27], [9.9, 11.93], [7.56, 11.93], [7.56, 11.86], [6.27, 11.86]]},
+    {"id": "estudio","name": "Estudio", "floor": "wood",
+     "polygon": [[11.105, 18.95], [11.945, 18.95], [12.33, 21.075], [11.22, 21.075]]},
     {"id": "bano2",  "name": "Baño 2", "floor": "tile",
      "polygon": [[7.69, 12.03], [9.88, 12.03], [10.13, 13.52], [7.69, 13.52]]},
     {"id": "bano1",  "name": "Baño principal", "floor": "tile",
      "polygon": [[7.69, 13.62], [10.14, 13.62], [10.41, 15.22], [7.69, 15.22]]},
     {"id": "master", "name": "Dormitorio principal", "floor": "wood",
-     "polygon": [[7.69, 15.32], [11.28, 15.32], [12.33, 21.075], [11.22, 21.075], [11.1, 18.825], [7.69, 18.825]]}
+     "polygon": [[7.69, 15.32], [10.38, 15.32], [10.92, 18.825], [7.69, 18.825]]}
   ],
   "furniture": [
     {"id": "sofa_l",     "room": "salon", "asset": "model:sofa",         "pos": [5.75, 3.9],  "rot": 270, "size": [2.6, 0.95, 0.8]},
@@ -79,7 +82,7 @@
     {"id": "ch_n",  "room": "salon", "asset": "model:dining_chair", "pos": [7.81, 5.6],  "rot": 0,   "size": [0.45, 0.5, 0.85]},
     {"id": "pend_t1", "room": "salon", "asset": "model:pendant", "pos": [7.81, 3.5],  "rot": 0, "size": [0.4, 0.4, 0.35]},
     {"id": "pend_t2", "room": "salon", "asset": "model:pendant", "pos": [7.81, 4.66], "rot": 0, "size": [0.4, 0.4, 0.35]},
-    {"id": "kitchen",  "room": "salon", "asset": "proc:kitchen_run", "pos": [6.57, 9.05], "rot": 90, "size": [2.7, 0.6, 0.9]},
+    {"id": "kitchen",  "room": "salon", "asset": "proc:kitchen_run", "pos": [6.57, 9.2], "rot": 90, "size": [2.4, 0.6, 0.9]},
     {"id": "island",   "room": "salon", "asset": "proc:island",      "pos": [8.34, 8.53], "rot": 90, "size": [1.75, 0.9, 0.92]},
     {"id": "stool1", "room": "salon", "asset": "model:stool", "pos": [9.05, 8.0],  "rot": 270, "size": [0.38, 0.38, 0.75]},
     {"id": "stool2", "room": "salon", "asset": "model:stool", "pos": [9.05, 8.53], "rot": 270, "size": [0.38, 0.38, 0.75]},
@@ -112,11 +115,17 @@
     {"id": "bid_b1", "room": "bano1", "asset": "proc:bidet",  "pos": [9.55, 13.92], "rot": 180, "size": [0.38, 0.6, 0.4]},
     {"id": "van_b1", "room": "bano1", "asset": "proc:vanity", "pos": [9.3, 14.97],  "rot": 0,   "size": [1.4, 0.5, 0.85]},
 
-    {"id": "bed_master", "room": "master", "asset": "model:bed",       "pos": [9.3, 16.32],  "rot": 180,   "size": [1.6, 2.0, 0.5]},
-    {"id": "wr_master",  "room": "master", "asset": "proc:wardrobe",   "pos": [9.4, 18.52],  "rot": 0,     "size": [2.8, 0.6, 2.4]},
-    {"id": "shoes",      "room": "master", "asset": "proc:shoe_rack",  "pos": [11.33, 16.6], "rot": 259.8, "size": [1.0, 0.35, 1.0]},
-    {"id": "desk",       "room": "master", "asset": "proc:desk",       "pos": [11.72, 20.72],"rot": 0,     "size": [1.0, 0.6, 0.75]},
-    {"id": "plant_m",    "room": "master", "asset": "model:plant",     "pos": [7.85, 18.55], "rot": 0,     "size": [0.45, 0.45, 1.0]}
+    {"id": "bed_master", "room": "master",  "asset": "model:bed",      "pos": [9.47, 16.75], "rot": 270,   "size": [1.6, 2.0, 0.5]},
+    {"id": "wr_master",  "room": "master",  "asset": "proc:wardrobe",  "pos": [9.15, 18.52], "rot": 0,     "size": [2.3, 0.6, 2.4]},
+    {"id": "plant_m",    "room": "master",  "asset": "model:plant",    "pos": [7.9, 18.5],   "rot": 0,     "size": [0.4, 0.4, 1.0]},
+    {"id": "shoes",      "room": "pasillo", "asset": "proc:shoe_rack", "pos": [11.46, 17.0], "rot": 259.8, "size": [0.9, 0.25, 1.0]},
+    {"id": "desk",       "room": "estudio", "asset": "proc:desk",      "pos": [11.72, 20.72],"rot": 0,     "size": [1.0, 0.6, 0.75]},
+
+    {"id": "col4", "room": "salon", "asset": "proc:column", "pos": [6.6, 7.83],  "rot": 0, "size": [0.35, 0.35, 2.6]},
+    {"id": "col5", "room": "dorm1", "asset": "proc:column", "pos": [0.44, 2.6],  "rot": 0, "size": [0.35, 0.35, 2.6]},
+    {"id": "col6", "room": "salon", "asset": "proc:column", "pos": [3.85, 2.55], "rot": 0, "size": [0.3, 0.3, 2.6]},
+    {"id": "col7", "room": "salon", "asset": "proc:column", "pos": [3.85, 5.45], "rot": 0, "size": [0.3, 0.3, 2.6]},
+    {"id": "col8", "room": "salon", "asset": "proc:column", "pos": [3.85, 0.83], "rot": 0, "size": [0.3, 0.3, 2.6]}
   ],
   "spots": [
     {"id": "s01", "name": "Salón",                "room": "salon",   "pos": [4.6, 2.2],    "links": ["s04", "s02", "s14"]},
@@ -127,13 +136,13 @@
     {"id": "s06", "name": "Dormitorio 1",         "room": "dorm1",   "pos": [2.0, 3.3],    "links": ["s05"]},
     {"id": "s07", "name": "Dormitorio 2",         "room": "dorm2",   "pos": [4.8, 9.0],    "links": ["s14"]},
     {"id": "s08", "name": "Pasillo",              "room": "pasillo", "pos": [7.3, 11.25],  "links": ["s03", "s09"]},
-    {"id": "s09", "name": "Pasillo baños",        "room": "pasillo", "pos": [10.42, 12.5], "links": ["s08", "s13", "s10"]},
-    {"id": "s10", "name": "Dormitorio principal", "room": "master",  "pos": [10.5, 17.7],  "links": ["s09", "s11", "s15"]},
-    {"id": "s11", "name": "Estudio",              "room": "master",  "pos": [11.7, 19.9],  "links": ["s10"]},
-    {"id": "s12", "name": "Baño principal",       "room": "bano1",   "pos": [8.55, 14.8],  "links": ["s15"]},
+    {"id": "s09", "name": "Pasillo baños",        "room": "pasillo", "pos": [10.42, 12.5], "links": ["s08", "s13", "s16"]},
+    {"id": "s10", "name": "Dormitorio principal", "room": "master",  "pos": [8.2, 17.1],   "links": ["s16", "s12"]},
+    {"id": "s11", "name": "Estudio",              "room": "estudio", "pos": [11.7, 19.9],  "links": ["s16"]},
+    {"id": "s12", "name": "Baño principal",       "room": "bano1",   "pos": [8.3, 14.8],   "links": ["s10"]},
     {"id": "s13", "name": "Baño 2",               "room": "bano2",   "pos": [9.3, 12.55],  "links": ["s09"]},
     {"id": "s14", "name": "Salón · entrada",      "room": "salon",   "pos": [4.9, 6.6],    "links": ["s01", "s02", "s05", "s07"]},
-    {"id": "s15", "name": "Dormitorio principal · ventana", "room": "master", "pos": [8.1, 16.2], "links": ["s10", "s12"]}
+    {"id": "s16", "name": "Pasillo dormitorio",   "room": "pasillo", "pos": [11.35, 17.95], "links": ["s09", "s10", "s11"]}
   ],
   "checks": [
     {"kind": "min_width", "target": "bano2", "value": 1.20},
