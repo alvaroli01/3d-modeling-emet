@@ -1,0 +1,14 @@
+{
+  "floor_stone": {"source": "ambientcg", "id": "Tiles078",               "kind": "texture", "res": "4K", "scale_m": 1.2},
+  "floor_wood":  {"source": "polyhaven", "id": "laminate_floor_02",      "kind": "texture", "res": "4k", "scale_m": 2.0},
+  "wall_plaster":{"source": "polyhaven", "id": "plastered_wall_02",      "kind": "texture", "res": "4k", "scale_m": 2.0},
+  "bath_wall":   {"source": "ambientcg", "id": "Travertine009",          "kind": "texture", "res": "4K", "scale_m": 1.2},
+  "counter":     {"source": "ambientcg", "id": "Marble021",              "kind": "texture", "res": "2K", "scale_m": 1.5},
+  "wood_oak":    {"source": "polyhaven", "id": "oak_veneer_01",          "kind": "texture", "res": "4k", "scale_m": 1.0},
+  "linen":       {"source": "polyhaven", "id": "rough_linen",            "kind": "texture", "res": "2k", "scale_m": 0.5},
+  "leather":     {"source": "polyhaven", "id": "brown_leather",          "kind": "texture", "res": "2k", "scale_m": 0.6},
+  "sky":         {"source": "polyhaven", "id": "belfast_sunset_puresky", "kind": "hdri",    "res": "4k"},
+  "plant":       {"source": "polyhaven", "id": "potted_plant_02",        "kind": "model",   "res": "2k"},
+  "pendant":     {"source": "polyhaven", "id": "modern_ceiling_lamp_01", "kind": "model",   "res": "2k"},
+  "armchair":    {"source": "polyhaven", "id": "modern_arm_chair_01",    "kind": "model",   "res": "2k"}
+}

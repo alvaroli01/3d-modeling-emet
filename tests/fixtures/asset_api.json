@@ -1,0 +1,208 @@
+{
+ "texture": {
+  "Diffuse": {
+   "2k": {
+    "jpg": {
+     "size": 3225117,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_diff_2k.jpg",
+     "md5": "e106d121c9abb78f80e72cb5bd003295"
+    }
+   },
+   "4k": {
+    "jpg": {
+     "size": 14438275,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_diff_4k.jpg",
+     "md5": "5e930566d63e1c4d479b3ea89ac551d4"
+    }
+   }
+  },
+  "nor_gl": {
+   "2k": {
+    "jpg": {
+     "size": 2420220,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_nor_gl_2k.jpg",
+     "md5": "ef2dc661cf7a24fa1c2577fd10754014"
+    }
+   },
+   "4k": {
+    "jpg": {
+     "size": 10582397,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_nor_gl_4k.jpg",
+     "md5": "2580bd761691742c6df486d8404c420f"
+    }
+   }
+  },
+  "Rough": {
+   "2k": {
+    "jpg": {
+     "size": 2545321,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_rough_2k.jpg",
+     "md5": "06663cee617c49b117e0e9466fd1486d"
+    }
+   },
+   "4k": {
+    "jpg": {
+     "size": 10969212,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_rough_4k.jpg",
+     "md5": "34db7e95b1d8887abaa008538f5e8851"
+    }
+   }
+  },
+  "AO": {
+   "2k": {
+    "jpg": {
+     "size": 1845680,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_ao_2k.jpg",
+     "md5": "0d3d97745fa659cce852caf5e3a3046b"
+    }
+   },
+   "4k": {
+    "jpg": {
+     "size": 7128381,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_ao_4k.jpg",
+     "md5": "db57628e5ccbb8fa0e81e35d46e679bc"
+    }
+   }
+  },
+  "Displacement": {
+   "2k": {
+    "jpg": {
+     "size": 2051856,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_disp_2k.jpg",
+     "md5": "d811c6bf43f6f9887a1175deeabd157a"
+    }
+   },
+   "4k": {
+    "jpg": {
+     "size": 6694237,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_disp_4k.jpg",
+     "md5": "cf598a7025918e6ab3dd7bcbd359e4ef"
+    }
+   }
+  },
+  "nor_dx": {
+   "2k": {
+    "jpg": {
+     "size": 2396812,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_nor_dx_2k.jpg",
+     "md5": "14b488023230091e4306bf76432500d4"
+    }
+   },
+   "4k": {
+    "jpg": {
+     "size": 10550925,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_nor_dx_4k.jpg",
+     "md5": "488f1c8aaf2bba481e8970a5d36e35eb"
+    }
+   }
+  }
+ },
+ "model": {
+  "gltf": {
+   "2k": {
+    "gltf": {
+     "include": {
+      "textures/potted_plant_02_leaves_diff_2k.jpg": {
+       "size": 584084,
+       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_leaves_diff_2k.jpg",
+       "md5": "96aa3bba976e762eedced66d9832c2a5"
+      },
+      "textures/potted_plant_02_leaves_nor_gl_2k.jpg": {
+       "size": 481780,
+       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_leaves_nor_gl_2k.jpg",
+       "md5": "c187345d2875a28be93e61db4dd61558"
+      },
+      "textures/potted_plant_02_pot_diff_2k.jpg": {
+       "size": 596006,
+       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_diff_2k.jpg",
+       "md5": "d7c6055680866af21f73e14a57bbd7d3"
+      },
+      "potted_plant_02.bin": {
+       "size": 1852244,
+       "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_02/potted_plant_02.bin",
+       "md5": "cdbd4619b2596c9c469ad34676085fa8"
+      },
+      "textures/potted_plant_02_leaves_rough_2k.jpg": {
+       "size": 435284,
+       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_leaves_rough_2k.jpg",
+       "md5": "0b1e1d0c38da3a5d73dc1274fc739fa0"
+      },
+      "textures/potted_plant_02_pot_nor_gl_2k.jpg": {
+       "size": 494387,
+       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_nor_gl_2k.jpg",
+       "md5": "0b333cfc921defac311dc9232f2f01b9"
+      },
+      "textures/potted_plant_02_pot_rough_2k.jpg": {
+       "size": 426559,
+       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_rough_2k.jpg",
+       "md5": "08a89ef59d4fd0b19a925cc4d2c512af"
+      }
+     },
+     "size": 6653,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/potted_plant_02/potted_plant_02_2k.gltf",
+     "md5": "9161f84da94065f5b3888347c0f275ce"
+    }
+   }
+  }
+ },
+ "hdri": {
+  "hdri": {
+   "2k": {
+    "hdr": {
+     "size": 4563204,
+     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/belfast_sunset_puresky_2k.hdr",
+     "md5": "4bb56d6163ef1c7ec762e4a7ef8ede81"
+    }
+   }
+  }
+ },
+ "acg": {
+  "foundAssets": [
+   {
+    "assetId": "Tiles078",
+    "downloadFolders": {
+     "default": {
+      "downloadFiletypeCategories": {
+       "zip": {
+        "downloads": [
+         {
+          "attribute": "1K-JPG",
+          "downloadLink": "https://ambientcg.com/get?file=Tiles078_1K-JPG.zip"
+         },
+         {
+          "attribute": "2K-JPG",
+          "downloadLink": "https://ambientcg.com/get?file=Tiles078_2K-JPG.zip"
+         },
+         {
+          "attribute": "4K-JPG",
+          "downloadLink": "https://ambientcg.com/get?file=Tiles078_4K-JPG.zip"
+         },
+         {
+          "attribute": "8K-JPG",
+          "downloadLink": "https://ambientcg.com/get?file=Tiles078_8K-JPG.zip"
+         },
+         {
+          "attribute": "1K-PNG",
+          "downloadLink": "https://ambientcg.com/get?file=Tiles078_1K-PNG.zip"
+         },
+         {
+          "attribute": "2K-PNG",
+          "downloadLink": "https://ambientcg.com/get?file=Tiles078_2K-PNG.zip"
+         },
+         {
+          "attribute": "4K-PNG",
+          "downloadLink": "https://ambientcg.com/get?file=Tiles078_4K-PNG.zip"
+         },
+         {
+          "attribute": "8K-PNG",
+          "downloadLink": "https://ambientcg.com/get?file=Tiles078_8K-PNG.zip"
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}
