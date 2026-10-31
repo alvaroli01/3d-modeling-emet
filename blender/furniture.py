@@ -292,6 +292,8 @@ def import_bk(item, path, coll):
         scale = h / (hi.z - lo.z)
         shape = Matrix.Diagonal((w / ((hi.x - lo.x) * scale), 1, 1, 1))
     flip = Matrix.Rotation(math.pi, 4, "X") if item.get("flip") else Matrix.Identity(4)
+    if item.get("upright"):  # wall art modelled lying face-up: stand it so it faces the item's front (-y)
+        flip = Matrix.Rotation(math.pi / 2, 4, "X")
     roots = [o for o in objs if o.parent is None or o.parent not in objs]
     centre = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, hi.z if item.get("flip") else lo.z))
     rot = math.radians(item.get("rot", 0))

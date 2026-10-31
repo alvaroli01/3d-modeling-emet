@@ -125,8 +125,8 @@
     {"id": "curtain_7", "room": "dorm2", "asset": "bk:curtain", "pos": [5.8, 11.6], "rot": 0, "size": [0.55, 0.5, 2.55], "fit": "height"},
     {"id": "fruit", "room": "salon", "asset": "bk:fruit_bowl", "pos": [8.3, 8.9], "rot": 0, "size": [0.35, 0.35, 0.2], "z": 0.92, "fit": true},
     {"id": "boards", "room": "salon", "asset": "bk:boards", "pos": [6.8, 8.6], "rot": 270, "size": [0.4, 0.15, 0.5], "z": 0.91, "fit": true},
-    {"id": "art_dining", "room": "salon", "asset": "bk:art_tree", "pos": [9.2, 4.1], "rot": 259.8, "size": [1.2, 0.6, 0.85], "z": 1.25, "fit": "exact"},
-    {"id": "art_master", "room": "master", "asset": "bk:art_line", "pos": [9.4, 17.6], "rot": 0, "size": [0.9, 0.6, 0.65], "z": 1.45, "fit": "exact"}
+    {"id": "art_dining", "room": "salon", "asset": "bk:art_tree", "pos": [9.2, 4.1], "rot": 259.8, "size": [1.2, 0.6, 0.85], "z": 1.25, "fit": "exact", "upright": true},
+    {"id": "art_master", "room": "master", "asset": "bk:art_line", "pos": [9.4, 17.6], "rot": 0, "size": [0.9, 0.6, 0.65], "z": 1.45, "fit": "exact", "upright": true}
   ],
   "spots": [
     {"id": "s01", "name": "Salón", "room": "salon", "pos": [4.6, 2.2], "links": ["s04", "s02", "s14"]},

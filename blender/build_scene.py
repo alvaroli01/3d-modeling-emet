@@ -39,8 +39,8 @@ def make_materials(assets):
     return {
         "stone": mt.pbr("stone", a("floor_stone"), s("floor_stone"), rough_mul=0.6),
         "wood_floor": mt.pbr("wood_floor", a("floor_wood"), s("floor_wood")),
-        "plaster": mt.pbr("plaster", a("wall_plaster"), s("wall_plaster"), tint=(0.92, 0.9, 0.86), normal_strength=0.6, desaturate=True),
-        "ceiling": mt.pbr("ceiling", a("wall_plaster"), s("wall_plaster"), tint=(0.95, 0.94, 0.92), normal_strength=0.3, desaturate=True),
+        "plaster": mt.pbr("plaster", a("wall_plaster"), s("wall_plaster"), tint=(0.97, 0.93, 0.86), normal_strength=0.6, desaturate=True),
+        "ceiling": mt.pbr("ceiling", a("wall_plaster"), s("wall_plaster"), tint=(0.98, 0.96, 0.92), normal_strength=0.3, desaturate=True),
         "travertine": mt.pbr("travertine", a("bath_wall"), s("bath_wall"), rough_mul=0.8),
         "marble": mt.pbr("marble", a("counter"), s("counter"), rough_mul=0.5),
         "oak": mt.pbr("oak", a("wood_oak"), s("wood_oak"), rough_mul=0.9),
@@ -175,7 +175,7 @@ def build_light(plan, assets, C):
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
     sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy, sun.color, sun.angle = 12.0, (1.0, 0.7, 0.45), math.radians(0.8)
+    sun.energy, sun.color, sun.angle = 18.0, (1.0, 0.7, 0.45), math.radians(0.8)
     ob = bpy.data.objects.new("sun", sun)
     elev = max(elev, math.radians(9))  # the HDRI sun sits ~2 deg up; 9 deg throws long golden patches onto the floor
     towards = Vector((SUN_FROM.x * math.cos(elev), SUN_FROM.y * math.cos(elev), math.sin(elev)))
@@ -189,7 +189,7 @@ def build_light(plan, assets, C):
         for i, (x, y) in enumerate(spots):
             light = bpy.data.lights.new(f"ceil_{r['id']}_{i}", "AREA")
             light.shape, light.size, light.size_y = "RECTANGLE", 0.8, 0.8
-            light.energy, light.color = (12 + 3 * area) * 1.3 / len(spots), WARM
+            light.energy, light.color = (12 + 3 * area) * 2.2 / len(spots), WARM
             ob = bpy.data.objects.new(f"ceil_{r['id']}_{i}", light)
             ob.location = (x, y, plan["ceiling"] - 0.01)
             C["Lights"].objects.link(ob)

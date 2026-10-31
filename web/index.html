@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wep · Tour 3D</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5.15.1/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/",
+      "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+      "@photo-sphere-viewer/virtual-tour-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5.15.1/index.module.js",
+      "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="bar">
+    <span class="brand">Wep</span>
+    <span class="title" id="title"></span>
+  </header>
+
+  <main>
+    <div id="walk" class="view" aria-label="Recorrido 360°"></div>
+    <div id="doll" class="view" hidden aria-label="Vista maqueta 3D"><canvas id="doll-canvas"></canvas>
+      <p class="hint">Arrastra para girar · doble clic en un punto para entrar</p></div>
+    <div id="plan" class="view" hidden aria-label="Plano">
+      <div class="plan-wrap"><img id="plan-img" alt="Plano de la vivienda"><div id="plan-dots"></div></div>
+    </div>
+  </main>
+
+  <div class="room" id="room" aria-live="polite"></div>
+
+  <nav class="tools" aria-label="Modos de vista">
+    <button type="button" data-mode="doll" aria-label="Maqueta 3D" title="Maqueta 3D">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v8l9 5 9-5V8l-9-5Zm0 2.3L18.6 9 12 12.7 5.4 9 12 5.3ZM5 10.7l6 3.4v6.2l-6-3.3v-6.3Zm8 9.6v-6.2l6-3.4V17l-6 3.3Z"/></svg></button>
+    <button type="button" data-mode="plan" aria-label="Plano" title="Plano">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3V4Zm2 2v12h6v-5h2v5h6v-7h-8V9H9V6H5Zm6 0v1h2V6h-2Zm4 0v3h4V6h-4Z"/></svg></button>
+    <button type="button" data-mode="walk" aria-label="Recorrido" title="Recorrido" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM9.8 7.6 7 9v4h2v-2.8l1-.5-1.6 8L5 17v2l4.6.9 1.1-4.1 2.3 2.2V22h2v-5.8l-2.3-2.1.7-3.3 1 1.7 3.6.5v-2l-2.4-.4-1.7-2.9-2.1-.1Z"/></svg></button>
+  </nav>
+
+  <script type="module" src="tour.js"></script>
+</body>
+</html>
