@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p web/media/panos
-for f in out/panos/s*.jpg; do
+for f in out/panos/*.jpg; do
   case "$f" in *_2k.jpg) continue ;; esac
   id=$(basename "$f" .jpg)
   cp "$f" "web/media/panos/$id.jpg"
