@@ -1,0 +1,692 @@
+{
+ "name": "Reforma piso – propuesta moderna",
+ "start": "s01",
+ "nodes": [
+  {
+   "id": "s01",
+   "name": "Salón",
+   "room": "salon",
+   "panorama": "media/panos/s01.jpg",
+   "panorama_small": "media/panos/s01_2k.jpg",
+   "plan_xy": [
+    4.6,
+    2.2
+   ],
+   "links": [
+    {
+     "nodeId": "s04",
+     "position": {
+      "yaw": 1.6951513213416582,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s02",
+     "position": {
+      "yaw": 0.5880026035475676,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s14",
+     "position": {
+      "yaw": 0.06807645825799964,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "name": "Comedor",
+   "room": "salon",
+   "panorama": "media/panos/s02.jpg",
+   "panorama_small": "media/panos/s02_2k.jpg",
+   "plan_xy": [
+    7.4,
+    6.4
+   ],
+   "links": [
+    {
+     "nodeId": "s01",
+     "position": {
+      "yaw": -2.5535900500422257,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s04",
+     "position": {
+      "yaw": -3.0529367717223557,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s03",
+     "position": {
+      "yaw": 0.0,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s14",
+     "position": {
+      "yaw": -1.4909663410826597,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "name": "Cocina",
+   "room": "salon",
+   "panorama": "media/panos/s03.jpg",
+   "panorama_small": "media/panos/s03_2k.jpg",
+   "plan_xy": [
+    7.4,
+    9.0
+   ],
+   "links": [
+    {
+     "nodeId": "s02",
+     "position": {
+      "yaw": 3.141592653589793,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s08",
+     "position": {
+      "yaw": -0.04441521524691107,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "name": "Salón · terraza",
+   "room": "salon",
+   "panorama": "media/panos/s04.jpg",
+   "panorama_small": "media/panos/s04_2k.jpg",
+   "plan_xy": [
+    7.0,
+    1.9
+   ],
+   "links": [
+    {
+     "nodeId": "s01",
+     "position": {
+      "yaw": -1.446441332248135,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s02",
+     "position": {
+      "yaw": 0.08865588186743754,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "name": "Entrada",
+   "room": "entrada",
+   "panorama": "media/panos/s05.jpg",
+   "panorama_small": "media/panos/s05_2k.jpg",
+   "plan_xy": [
+    3.3,
+    6.6
+   ],
+   "links": [
+    {
+     "nodeId": "s14",
+     "position": {
+      "yaw": 1.5707963267948966,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s06",
+     "position": {
+      "yaw": -2.766321830733836,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "name": "Dormitorio 1",
+   "room": "dorm1",
+   "panorama": "media/panos/s06.jpg",
+   "panorama_small": "media/panos/s06_2k.jpg",
+   "plan_xy": [
+    2.0,
+    3.3
+   ],
+   "links": [
+    {
+     "nodeId": "s05",
+     "position": {
+      "yaw": 0.3752708228559573,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "name": "Dormitorio 2",
+   "room": "dorm2",
+   "panorama": "media/panos/s07.jpg",
+   "panorama_small": "media/panos/s07_2k.jpg",
+   "plan_xy": [
+    4.8,
+    9.0
+   ],
+   "links": [
+    {
+     "nodeId": "s14",
+     "position": {
+      "yaw": 3.0999500744912045,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "name": "Pasillo",
+   "room": "pasillo",
+   "panorama": "media/panos/s08.jpg",
+   "panorama_small": "media/panos/s08_2k.jpg",
+   "plan_xy": [
+    7.3,
+    11.25
+   ],
+   "links": [
+    {
+     "nodeId": "s03",
+     "position": {
+      "yaw": 3.0971774383428823,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s09",
+     "position": {
+      "yaw": 1.1897374635509002,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "name": "Pasillo baños",
+   "room": "pasillo",
+   "panorama": "media/panos/s09.jpg",
+   "panorama_small": "media/panos/s09_2k.jpg",
+   "plan_xy": [
+    10.42,
+    12.5
+   ],
+   "links": [
+    {
+     "nodeId": "s08",
+     "position": {
+      "yaw": -1.951855190038893,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s13",
+     "position": {
+      "yaw": -1.5261830917485932,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s16",
+     "position": {
+      "yaw": 0.15586820139832255,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "name": "Dormitorio principal",
+   "room": "master",
+   "panorama": "media/panos/s10.jpg",
+   "panorama_small": "media/panos/s10_2k.jpg",
+   "plan_xy": [
+    8.15,
+    16.7
+   ],
+   "links": [
+    {
+     "nodeId": "s16",
+     "position": {
+      "yaw": 2.2502101322027452,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s12",
+     "position": {
+      "yaw": 3.0628086926006493,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "name": "Estudio",
+   "room": "estudio",
+   "panorama": "media/panos/s11.jpg",
+   "panorama_small": "media/panos/s11_2k.jpg",
+   "plan_xy": [
+    11.7,
+    19.9
+   ],
+   "links": [
+    {
+     "nodeId": "s15",
+     "position": {
+      "yaw": -2.855541211872475,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "name": "Vestidor",
+   "room": "master",
+   "panorama": "media/panos/s15.jpg",
+   "panorama_small": "media/panos/s15_2k.jpg",
+   "plan_xy": [
+    11.2,
+    18.2
+   ],
+   "links": [
+    {
+     "nodeId": "s16",
+     "position": {
+      "yaw": -3.017237659043032,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s11",
+     "position": {
+      "yaw": 0.28605144171731833,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "name": "Baño principal",
+   "room": "bano1",
+   "panorama": "media/panos/s12.jpg",
+   "panorama_small": "media/panos/s12_2k.jpg",
+   "plan_xy": [
+    8.3,
+    14.8
+   ],
+   "links": [
+    {
+     "nodeId": "s10",
+     "position": {
+      "yaw": -0.07878396098914404,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "name": "Baño 2",
+   "room": "bano2",
+   "panorama": "media/panos/s13.jpg",
+   "panorama_small": "media/panos/s13_2k.jpg",
+   "plan_xy": [
+    9.3,
+    12.55
+   ],
+   "links": [
+    {
+     "nodeId": "s09",
+     "position": {
+      "yaw": 1.6154095618412,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "name": "Salón · entrada",
+   "room": "salon",
+   "panorama": "media/panos/s14.jpg",
+   "panorama_small": "media/panos/s14_2k.jpg",
+   "plan_xy": [
+    4.9,
+    6.6
+   ],
+   "links": [
+    {
+     "nodeId": "s01",
+     "position": {
+      "yaw": -3.0735161953317935,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s02",
+     "position": {
+      "yaw": 1.6506263125071337,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s05",
+     "position": {
+      "yaw": -1.5707963267948966,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s07",
+     "position": {
+      "yaw": -0.041642579098588636,
+      "pitch": -0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "name": "Entrada dormitorio",
+   "room": "master",
+   "panorama": "media/panos/s16.jpg",
+   "panorama_small": "media/panos/s16_2k.jpg",
+   "plan_xy": [
+    10.75,
+    14.6
+   ],
+   "links": [
+    {
+     "nodeId": "s09",
+     "position": {
+      "yaw": -2.9857244521914708,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s10",
+     "position": {
+      "yaw": -0.8913825213870482,
+      "pitch": -0.25
+     }
+    },
+    {
+     "nodeId": "s15",
+     "position": {
+      "yaw": 0.12435499454676126,
+      "pitch": -0.25
+     }
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "salon",
+   "name": "Salón · comedor · cocina",
+   "polygon": [
+    [
+     3.78,
+     0.2
+    ],
+    [
+     6.41,
+     0.2
+    ],
+    [
+     6.41,
+     1.445
+    ],
+    [
+     8.79,
+     1.445
+    ],
+    [
+     10.45,
+     10.6
+    ],
+    [
+     6.27,
+     10.6
+    ],
+    [
+     6.27,
+     7.65
+    ],
+    [
+     3.78,
+     7.65
+    ]
+   ]
+  },
+  {
+   "id": "entrada",
+   "name": "Entrada",
+   "polygon": [
+    [
+     2.4,
+     5.65
+    ],
+    [
+     3.75,
+     5.65
+    ],
+    [
+     3.75,
+     7.645
+    ],
+    [
+     2.4,
+     7.645
+    ]
+   ]
+  },
+  {
+   "id": "dorm1",
+   "name": "Dormitorio 1",
+   "polygon": [
+    [
+     0.25,
+     0.2
+    ],
+    [
+     3.62,
+     0.2
+    ],
+    [
+     3.62,
+     5.55
+    ],
+    [
+     0.25,
+     5.55
+    ]
+   ]
+  },
+  {
+   "id": "dorm2",
+   "name": "Dormitorio 2",
+   "polygon": [
+    [
+     4.1,
+     7.77
+    ],
+    [
+     6.17,
+     7.77
+    ],
+    [
+     6.17,
+     11.855
+    ],
+    [
+     4.1,
+     11.855
+    ]
+   ]
+  },
+  {
+   "id": "pasillo",
+   "name": "Pasillo",
+   "polygon": [
+    [
+     6.27,
+     10.71
+    ],
+    [
+     10.45,
+     10.71
+    ],
+    [
+     10.97,
+     13.52
+    ],
+    [
+     10.17,
+     13.52
+    ],
+    [
+     9.9,
+     11.93
+    ],
+    [
+     7.56,
+     11.93
+    ],
+    [
+     7.56,
+     11.86
+    ],
+    [
+     6.27,
+     11.86
+    ]
+   ]
+  },
+  {
+   "id": "estudio",
+   "name": "Estudio",
+   "polygon": [
+    [
+     11.1,
+     18.825
+    ],
+    [
+     11.92,
+     18.825
+    ],
+    [
+     12.33,
+     21.075
+    ],
+    [
+     11.22,
+     21.075
+    ]
+   ]
+  },
+  {
+   "id": "bano2",
+   "name": "Baño 2",
+   "polygon": [
+    [
+     7.69,
+     12.03
+    ],
+    [
+     9.88,
+     12.03
+    ],
+    [
+     10.13,
+     13.52
+    ],
+    [
+     7.69,
+     13.52
+    ]
+   ]
+  },
+  {
+   "id": "bano1",
+   "name": "Baño principal",
+   "polygon": [
+    [
+     7.69,
+     13.62
+    ],
+    [
+     10.14,
+     13.62
+    ],
+    [
+     10.41,
+     15.22
+    ],
+    [
+     7.69,
+     15.22
+    ]
+   ]
+  },
+  {
+   "id": "master",
+   "name": "Dormitorio principal",
+   "polygon": [
+    [
+     7.69,
+     15.32
+    ],
+    [
+     10.47,
+     15.32
+    ],
+    [
+     10.18,
+     13.62
+    ],
+    [
+     10.985,
+     13.62
+    ],
+    [
+     11.92,
+     18.825
+    ],
+    [
+     7.69,
+     18.825
+    ]
+   ]
+  }
+ ]
+}

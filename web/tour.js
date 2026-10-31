@@ -20,7 +20,7 @@ const small = !gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096;
 // ---- walk ----
 const viewer = new Viewer({
   container: "walk",
-  navbar: ["zoom", "fullscreen"],
+  navbar: false, // our own mode buttons sit bottom-left; zoom stays on scroll/pinch
   defaultZoomLvl: 0,
   touchmoveTwoFingers: false,
   plugins: [

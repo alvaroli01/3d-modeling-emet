@@ -37,7 +37,7 @@ scene.render.image_settings.quality = 88
 scene.cycles.samples = a.samples
 
 os.makedirs(a.outdir, exist_ok=True)
-spots = sorted(o for o in bpy.data.objects if o.name.startswith("spot_"))
+spots = [o for o in bpy.data.objects if o.name.startswith("spot_")]
 for o in sorted(spots, key=lambda o: o.name):
     sid = o.name[len("spot_"):]
     out = os.path.join(os.path.abspath(a.outdir), f"{sid}.jpg")

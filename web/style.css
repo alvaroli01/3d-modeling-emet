@@ -34,7 +34,8 @@ main, .view { position: fixed; inset: 0; }
 
 #plan { display: grid; place-items: center; padding: 70px 16px 84px; background: #ece7df; }
 #plan[hidden] { display: none; }
-.plan-wrap { position: relative; height: 100%; max-width: 100%; aspect-ratio: var(--plan-ratio, .6); }
+.plan-wrap { position: relative; height: min(calc(100dvh - 154px), calc((100vw - 32px) / var(--plan-ratio, .6)));
+  aspect-ratio: var(--plan-ratio, .6); }
 #plan-img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 6px; }
 .dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2px solid #fff;
   background: #1f6feb; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: pointer; padding: 0; }
