@@ -28,6 +28,11 @@ main, .view { position: fixed; inset: 0; }
 .tools button[aria-pressed="true"] { background: var(--ink); color: #111; }
 .tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+.spot { display: block; width: 100%; height: 100%; border-radius: 50%; cursor: pointer;
+  border: 2px solid rgba(255,255,255,.85); background: rgba(255,255,255,.18); box-shadow: 0 0 6px rgba(0,0,0,.35);
+  transition: background .15s; }
+.spot:hover { background: rgba(255,255,255,.55); }
+
 #doll-canvas { width: 100%; height: 100%; display: block; }
 .hint { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); margin: 0; font-size: 13px; opacity: .7;
   white-space: nowrap; }

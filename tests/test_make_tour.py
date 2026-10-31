@@ -36,6 +36,13 @@ class BuildTourTest(unittest.TestCase):
         self.assertEqual(nodes["s01"]["plan_xy"], [1, 1.5])
         self.assertEqual(tour["start"], "s01")
 
+    def test_blockers_leave_door_gap(self):
+        tour = build_tour(load_plan(MINI))
+        # mini: wall w1 (0,0)-(4,0) has a door from x=1.6 to 2.4, so it blocks only 0-1.6 and 2.4-4
+        bottom = sorted(round(b[0], 2) for b in tour["blockers"] if b[1] == 0 and b[3] == 0)
+        self.assertEqual(bottom, [0, 2.4])
+        self.assertEqual(len(tour["blockers"]), 5)
+
 
 if __name__ == "__main__":
     unittest.main()

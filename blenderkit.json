@@ -30,8 +30,8 @@
   "license": "royalty_free"
  },
  "bed": {
-  "id": "d22e834a-a145-4c55-89a1-6d191cd71e06",
-  "name": "Bed 4",
+  "id": "a3c4d119-4447-4b78-a1ca-d6f57309c9d0",
+  "name": "Double-size bed Flow Gaudi",
   "license": "royalty_free"
  },
  "vase": {
@@ -82,6 +82,16 @@
  "art_line": {
   "id": "9491d391-c196-46b6-b575-eb8a3772e3ec",
   "name": "Vectorial Painting Wall Art/Canvas Frame",
+  "license": "royalty_free"
+ },
+ "wardrobe": {
+  "id": "3c6e913a-634d-49c2-b813-dc8e1ae94061",
+  "name": "My closet by Porada",
+  "license": "royalty_free"
+ },
+ "desk_chair": {
+  "id": "4267dc93-5acb-40d3-93e1-e2ece7f3e5af",
+  "name": "HM Embody Chair Graphite/Black",
   "license": "royalty_free"
  }
 }

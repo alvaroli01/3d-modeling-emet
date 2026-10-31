@@ -29,19 +29,83 @@ const viewer = new Viewer({
       positionMode: "manual",
       renderMode: "3d",
       startNodeId: tour.start,
+      // no fixed arrows: you move by clicking anywhere (see below), like Matterport
       nodes: tour.nodes.map((n) => ({
         id: n.id,
         name: n.name,
         caption: n.name,
         panorama: small ? n.panorama_small : n.panorama,
-        links: n.links,
+        links: [],
       })),
+      transitionOptions: { showLoader: false, speed: "15rpm", effect: "fade" },
     }],
   ],
 });
 const vt = viewer.getPlugin(VirtualTourPlugin);
+const markers = viewer.getPlugin(MarkersPlugin);
+const EYE = 1.6;
+let current = byId[tour.start];
+
+// walls at floor level, door gaps open: a move may not cross one
+function crosses(p, q, [ax, ay, bx, by]) {
+  const d = (q[0] - p[0]) * (by - ay) - (q[1] - p[1]) * (bx - ax);
+  if (Math.abs(d) < 1e-9) return false;
+  const t = ((ax - p[0]) * (by - ay) - (ay - p[1]) * (bx - ax)) / d;
+  const u = ((ax - p[0]) * (q[1] - p[1]) - (ay - p[1]) * (q[0] - p[0])) / d;
+  return t > 1e-6 && t < 1 - 1e-6 && u >= 0 && u <= 1;
+}
+const visible = (a, b) => !tour.blockers.some((w) => crosses(a.plan_xy, b.plan_xy, w));
+const yawTo = (a, b) => Math.atan2(b.plan_xy[0] - a.plan_xy[0], b.plan_xy[1] - a.plan_xy[1]);
+const dist = (a, b) => Math.hypot(b.plan_xy[0] - a.plan_xy[0], b.plan_xy[1] - a.plan_xy[1]);
+const angleGap = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+
+// faint floor circles at every spot you can reach from here
+function showSpots() {
+  markers.clearMarkers();
+  for (const n of tour.nodes) {
+    if (n === current) continue;
+    const d = dist(current, n);
+    if (d > 7 || !visible(current, n)) continue;
+    const size = Math.max(18, Math.min(70, 110 / d));
+    markers.addMarker({
+      id: n.id,
+      position: { yaw: yawTo(current, n), pitch: -Math.atan2(EYE, d) },
+      html: '<span class="spot"></span>',
+      size: { width: size, height: size * 0.45 },
+      anchor: "center center",
+      tooltip: { content: n.name, position: "top center" },
+    });
+  }
+}
+
+async function moveTo(id) {
+  if (!byId[id] || byId[id] === current) return;
+  const keep = viewer.getPosition();
+  current = byId[id];
+  await vt.setCurrentNode(id);
+  viewer.rotate({ yaw: keep.yaw, pitch: keep.pitch });
+}
+
+// click anywhere: on the floor = go to the reachable spot nearest that point; above the floor = walk that way
+viewer.addEventListener("click", ({ data }) => {
+  if (data.rightclick || data.marker) return;
+  const along = data.pitch < -0.05 ? EYE / Math.tan(-data.pitch) : 4;
+  const target = [current.plan_xy[0] + along * Math.sin(data.yaw), current.plan_xy[1] + along * Math.cos(data.yaw)];
+  let best = null, bestScore = Infinity;
+  for (const n of tour.nodes) {
+    if (n === current || dist(current, n) < 0.3 || !visible(current, n)) continue;
+    if (angleGap(yawTo(current, n), data.yaw) > 0.7) continue;
+    const score = Math.hypot(n.plan_xy[0] - target[0], n.plan_xy[1] - target[1]);
+    if (score < bestScore) { best = n; bestScore = score; }
+  }
+  if (best) moveTo(best.id);
+});
+markers.addEventListener("select-marker", ({ marker }) => moveTo(marker.id));
+
 vt.addEventListener("node-changed", ({ node }) => {
+  current = byId[node.id];
   roomLabel.textContent = node.name;
+  showSpots();
   document.querySelectorAll(".dot").forEach((d) => d.setAttribute("aria-current", String(d.dataset.id === node.id)));
 });
 
@@ -126,6 +190,7 @@ function setMode(mode) {
 }
 function goTo(id) {
   setMode("walk");
+  current = byId[id];
   vt.setCurrentNode(id);
 }
 document.querySelectorAll(".tools button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));

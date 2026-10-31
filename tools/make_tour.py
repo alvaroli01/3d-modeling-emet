@@ -11,6 +11,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from plan.geometry import wall_pieces  # noqa: E402
 from plan.validate import load_plan  # noqa: E402
 
 LINK_PITCH = -0.25  # arrows sit on the floor, a little below the horizon
@@ -20,6 +21,19 @@ def link_yaw(a, b):
     """Viewer yaw (radians, in (-pi, pi]) from spot a towards spot b."""
     yaw = math.atan2(b[0] - a[0], b[1] - a[1])
     return math.pi if abs(yaw + math.pi) < 1e-12 else yaw
+
+
+def blockers(plan):
+    """Wall segments [ax, ay, bx, by] at floor level (door gaps left open), so the viewer never moves through a wall."""
+    out = []
+    for w in plan["walls"]:
+        (ax, ay), (bx, by) = w["a"], w["b"]
+        length = math.dist(w["a"], w["b"])
+        for p in wall_pieces(w, plan["openings"], plan["ceiling"]):
+            if p["z0"] == 0:
+                s, e = p["start"] / length, p["end"] / length
+                out.append([ax + (bx - ax) * s, ay + (by - ay) * s, ax + (bx - ax) * e, ay + (by - ay) * e])
+    return out
 
 
 def build_tour(plan):
@@ -38,7 +52,7 @@ def build_tour(plan):
                       for o in s["links"]],
         })
     start = next((s["id"] for s in plan["spots"] if s["room"] == "salon"), plan["spots"][0]["id"])
-    return {"name": plan.get("name", ""), "start": start, "nodes": nodes,
+    return {"name": plan.get("name", ""), "start": start, "nodes": nodes, "blockers": blockers(plan),
             "rooms": [{"id": r["id"], "name": r["name"], "polygon": r["polygon"]} for r in plan["rooms"]]}
 
 
