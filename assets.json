@@ -29,10 +29,10 @@
  },
  "counter": {
   "source": "ambientcg",
-  "id": "Marble021",
+  "id": "Marble020",
   "kind": "texture",
   "res": "2K",
-  "scale_m": 1.5
+  "scale_m": 1.6
  },
  "wood_oak": {
   "source": "polyhaven",
@@ -78,5 +78,40 @@
   "id": "modern_arm_chair_01",
   "kind": "model",
   "res": "2k"
+ },
+ "walnut": {
+  "source": "polyhaven",
+  "id": "walnut_veneer",
+  "kind": "texture",
+  "res": "2k",
+  "scale_m": 1.2
+ },
+ "stone_dark": {
+  "source": "ambientcg",
+  "id": "Marble023",
+  "kind": "texture",
+  "res": "2K",
+  "scale_m": 2.4
+ },
+ "stone_beige": {
+  "source": "ambientcg",
+  "id": "Marble024",
+  "kind": "texture",
+  "res": "2K",
+  "scale_m": 1.2
+ },
+ "stone_light": {
+  "source": "ambientcg",
+  "id": "Marble012",
+  "kind": "texture",
+  "res": "2K",
+  "scale_m": 1.2
+ },
+ "zellige": {
+  "source": "ambientcg",
+  "id": "Tiles136A",
+  "kind": "texture",
+  "res": "2K",
+  "scale_m": 0.6
  }
 }

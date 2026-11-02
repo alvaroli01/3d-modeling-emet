@@ -42,16 +42,24 @@ def make_materials(assets):
         "plaster": mt.pbr("plaster", a("wall_plaster"), s("wall_plaster"), tint=(0.99, 0.98, 0.96), normal_strength=0.6, desaturate=True),
         "ceiling": mt.pbr("ceiling", a("wall_plaster"), s("wall_plaster"), tint=(0.98, 0.96, 0.92), normal_strength=0.3, desaturate=True),
         "travertine": mt.pbr("travertine", a("bath_wall"), s("bath_wall"), rough_mul=0.8),
-        "marble": mt.pbr("marble", a("counter"), s("counter"), rough_mul=0.5),
+        "marble": mt.pbr("marble", a("counter"), s("counter"), rough_mul=0.35),
         "oak": mt.pbr("oak", a("wood_oak"), s("wood_oak"), rough_mul=0.9),
         "linen": mt.pbr("linen", a("linen"), s("linen"), tint=(0.82, 0.76, 0.66), desaturate=True),
         "linen_dark": mt.pbr("linen_dark", a("linen"), s("linen"), tint=(0.38, 0.4, 0.33), desaturate=True),
         "white_linen": mt.pbr("white_linen", a("linen"), s("linen"), tint=(1.0, 0.98, 0.94), desaturate=True),
         "rug": mt.pbr("rug", a("linen"), 0.25, tint=(0.7, 0.62, 0.5), normal_strength=2.0, desaturate=True),
         "leather": mt.pbr("leather", a("leather"), s("leather")),
-        "grey_stone": mt.pbr("grey_stone", a("floor_stone"), s("floor_stone"), tint=(0.5, 0.5, 0.5), rough_mul=0.5, desaturate=True),
-        "cream": mt.paint("cream", (0.78, 0.74, 0.68), rough=0.45),
-        "walnut": mt.pbr("walnut", a("wood_oak"), s("wood_oak"), tint=(0.3, 0.2, 0.14), rough_mul=0.8),
+        # finishes matched to the client's reference photos (kitchen, main bath, bath 2)
+        "stone_dark": mt.pbr("stone_dark", a("stone_dark"), s("stone_dark"), tint=(0.5, 0.5, 0.5), rough_mul=0.8, desaturate=True),
+        "stone_beige": mt.pbr("stone_beige", a("stone_beige"), s("stone_beige"), rough_mul=0.7),
+        "stone_light": mt.pbr("stone_light", a("stone_light"), s("stone_light"), tint=(0.85, 0.85, 0.84), rough_mul=0.7, desaturate=True),
+        "zellige": mt.pbr("zellige", a("zellige"), s("zellige"), tint=(0.2, 0.19, 0.17), rough_mul=0.15, normal_strength=1.5,
+                          rotate_uv=math.pi / 2, desaturate=True),
+        "black_stone": mt.paint("black_stone", (0.02, 0.02, 0.022), rough=0.2, coat=0.6),
+        "charcoal": mt.paint("charcoal", (0.07, 0.07, 0.075), rough=0.5),
+        "cream": mt.paint("cream", (0.8, 0.77, 0.72), rough=0.45),
+        "walnut": mt.pbr("walnut", a("walnut"), s("walnut"), tint=(0.45, 0.3, 0.22), rough_mul=0.7),
+        "led": mt.emission("led", (1.0, 0.78, 0.5), 6.0),
         "black": mt.paint("black", (0.015, 0.015, 0.015), rough=0.5),
         "black_glass": mt.paint("black_glass", (0.01, 0.01, 0.012), rough=0.05, coat=1.0),
         "ceramic": mt.paint("ceramic", (0.92, 0.92, 0.9), rough=0.08, coat=1.0),
@@ -86,9 +94,10 @@ def build_shell(plan, M, C):
     prism("floor_slab", loop, -0.2, 0.0, M["stone"], C["Floors"])
     prism("ceiling_slab", loop, ceiling, ceiling + 0.2, M["ceiling"], C["Ceilings"])
     floor_mat = {"wood": M["wood_floor"]}
-    for r in plan["rooms"]:
-        if r["floor"] in floor_mat:  # stone is the slab itself; wood rooms get an overlay that runs under the walls
-            prism(f"floor_{r['id']}", offset_polygon(r["polygon"], 0.04), 0.0, 0.004, floor_mat[r["floor"]], C["Floors"])
+    for r in plan["rooms"]:  # stone is the slab itself; other rooms get an overlay that runs under the walls
+        mat = M[r["floor_finish"]] if "floor_finish" in r else floor_mat.get(r["floor"])
+        if mat:
+            prism(f"floor_{r['id']}", offset_polygon(r["polygon"], 0.04), 0.0, 0.004, mat, C["Floors"])
 
     bath_mats, baths = [], []  # (polygon, material slot) for each bathroom's wall finish
     for r in plan["rooms"]:
@@ -108,6 +117,15 @@ def build_shell(plan, M, C):
                 slot = next((i for bp, i in baths if point_in_polygon((probe.x, probe.y), bp)), None)
                 if abs(poly.normal.z) < 0.5 and slot:
                     poly.material_index = slot
+            if piece["z0"] == 0:  # black skirting on every room face but the tiled bathrooms (client kitchen photo)
+                nx, ny = -math.sin(b["rot_z"]), math.cos(b["rot_z"])
+                for side in (1, -1):
+                    off = side * (w["thickness"] / 2 + 0.006)
+                    probe = (b["center"][0] + nx * side * (w["thickness"] / 2 + 0.1), b["center"][1] + ny * side * (w["thickness"] / 2 + 0.1))
+                    rooms = [r for r in plan["rooms"] if point_in_polygon(probe, r["polygon"])]
+                    if rooms and rooms[0]["floor"] != "tile":
+                        box(f"skirt_{w['id']}_{i}_{side}", (b["center"][0] + nx * off, b["center"][1] + ny * off, 0.04),
+                            (b["size"][0], 0.012, 0.08), b["rot_z"], M["black"], C["Walls"], 0.002)
 
 
 def build_openings(plan, M, C):
@@ -139,6 +157,9 @@ def build_openings(plan, M, C):
             nx, ny = -uy, ux
             hx, hy = w["a"][0] + ux * (o["offset"] + 0.02), w["a"][1] + uy * (o["offset"] + 0.02)
             leaf = o["width"] - 0.04
+            for dx in (-o["width"] / 2 - 0.03, o["width"] / 2 + 0.03):  # black frame (jambs and head) as in the photos
+                box(f"{o['id']}_jamb{dx > 0:d}", (cx + ux * dx, cy + uy * dx, z1 / 2), (0.06, w["thickness"] + 0.03, z1), rot, M["black"], C["Openings"], 0.002)
+            box(o["id"] + "_head", (cx, cy, z1 + 0.03), (o["width"] + 0.12, w["thickness"] + 0.03, 0.06), rot, M["black"], C["Openings"], 0.002)
             if o["id"] == "door_entry":
                 box(o["id"] + "_leaf", (cx, cy, z1 / 2), (leaf, 0.045, z1 - 0.01), rot, M["oak"], C["Openings"], 0.002)
             else:

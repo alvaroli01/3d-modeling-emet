@@ -57,37 +57,36 @@ def shaker(f, x, y_front, z0, z1, width, pull="bar"):
     h = z1 - z0
     zc = (z0 + z1) / 2
     f.part((x, y_front - 0.009, zc), (width - 0.004, 0.018, h - 0.004), "walnut", 0.002)
-    if pull == "bar":
+    if pull == "bar":  # pull=None: plain slab
         f.part((x, y_front - 0.04, z1 - 0.07), (min(0.3, width * 0.5), 0.014, 0.012), "brass", 0.004)
     elif pull == "knob":
         f.cyl((x + width / 2 - 0.08, y_front - 0.035, z1 - 0.1), 0.014, 0.025, "brass")
 
 
 def kitchen_run(f):
+    """Wall run as in the client kitchen photo: walnut drawers with brass bars, calacatta top, black oven under the
+    hob, walnut wall cabinets up to the ceiling (splashback tiles come from a cladding item on the wall)."""
     w, d = f.w, f.d
     f.part((0, 0.03, 0.05), (w, d - 0.08, 0.1), "black", 0.0)  # recessed plinth
     f.part((0, 0.01, 0.49), (w, d - 0.04, 0.78), "walnut", 0.002)  # carcass
     n = int(round(w / 0.6))
+    uw = w / n
     for k in range(n):
-        x = -w / 2 + w / n * (k + 0.5)
-        if k == n - 1:  # pan drawers under the hob
-            shaker(f, x, -d / 2 + 0.02, 0.1, 0.42, w / n)
-            shaker(f, x, -d / 2 + 0.02, 0.42, 0.66, w / n)
-            shaker(f, x, -d / 2 + 0.02, 0.66, 0.87, w / n)
+        x = -w / 2 + uw * (k + 0.5)
+        if k == n - 1:  # built-in oven under the hob
+            f.part((x, -d / 2 + 0.005, 0.5), (uw - 0.01, 0.02, 0.58), "black_glass", 0.003)
+            f.part((x, -d / 2 - 0.03, 0.74), (uw * 0.7, 0.015, 0.015), "steel", 0.004)
+            shaker(f, x, -d / 2 + 0.02, 0.1, 0.2, uw, pull=None)
         else:
-            shaker(f, x, -d / 2 + 0.02, 0.1, 0.87, w / n, pull="knob")
+            shaker(f, x, -d / 2 + 0.02, 0.1, 0.48, uw)
+            shaker(f, x, -d / 2 + 0.02, 0.48, 0.87, uw)
     f.part((0, -0.01, 0.89), (w + 0.01, d + 0.03, 0.04), "marble", 0.004)
-    f.part((0, d / 2 - 0.01, 1.21), (w, 0.02, 0.6), "marble", 0.0)  # splashback
-    hx = w / 2 - w / n / 2
-    f.part((hx, -0.02, 0.912), (0.58, 0.5, 0.006), "black_glass", 0.002)  # induction hob
-    sx = -w / 2 + w / n * 1.0
-    f.part((sx, -0.02, 0.905), (0.5, 0.4, 0.012), "steel", 0.002)  # undermount sink rim
-    f.cyl((sx, d / 2 - 0.08, 1.06), 0.012, 0.32, "brass")
-    f.part((sx, d / 2 - 0.15, 1.21), (0.02, 0.16, 0.015), "brass", 0.004)  # spout
-    for z in (1.55, 1.88):  # open oak shelves like the reference image
-        f.part((-w * 0.15, d / 2 - 0.13, z), (w * 0.5, 0.25, 0.035), "oak", 0.004)
-    f.part((hx, d / 2 - 0.25, 1.62), (0.62, 0.48, 0.06), "black", 0.003)  # hood canopy
-    f.part((hx, d / 2 - 0.15, (1.65 + CEILING) / 2), (0.3, 0.28, CEILING - 1.65), "black", 0.003)  # chimney
+    f.part((w / 2 - uw / 2, -0.02, 0.912), (0.58, 0.5, 0.006), "black_glass", 0.002)  # induction hob
+    z0 = 1.5  # wall cabinets
+    f.part((0, d / 2 - 0.17, (z0 + CEILING) / 2), (w, 0.34, CEILING - z0), "walnut", 0.002)
+    for k in range(n):
+        x = -w / 2 + uw * (k + 0.5)
+        f.part((x, d / 2 - 0.35, (z0 + CEILING) / 2), (uw - 0.006, 0.02, CEILING - z0 - 0.006), "walnut", 0.002)
 
 
 def island(f):
@@ -104,6 +103,11 @@ def island(f):
     f.part((0, 0, 0.9), (w, d, 0.04), "marble", 0.004)
     for x in (-w / 2 + 0.02, w / 2 - 0.02):  # marble waterfall ends
         f.part((x, 0, 0.45), (0.04, d, 0.86), "marble", 0.004)
+    sy = d / 2 - 0.3  # black undermount sink and brass gooseneck tap on the kitchen side, as in the photo
+    f.part((0.2, sy, 0.922), (0.55, 0.4, 0.004), "black_glass", 0.002)
+    f.cyl((0.2, d / 2 - 0.06, 1.08), 0.014, 0.32, "brass")
+    f.part((0.2, d / 2 - 0.15, 1.235), (0.025, 0.2, 0.025), "brass", 0.008)
+    f.cyl((0.2, d / 2 - 0.24, 1.17), 0.012, 0.12, "brass")
 
 
 def tall_unit(f):
@@ -113,23 +117,64 @@ def tall_unit(f):
     f.part((0, 0, f.h + (CEILING - f.h) / 2), (f.w, f.d, CEILING - f.h), "plaster", 0.0)
 
 
+def _disc(f, mat, lx, ly, z, r):
+    """Upright disc facing the item's front (for arched mirrors)."""
+    f.n += 1
+    ob = cylinder(f"{f.it['id']}_{f.n}", (0, 0, 0), r, 0.01, f.M[mat], f.coll, segments=48)
+    ob.rotation_euler = (math.pi / 2, 0, f.rot)
+    ob.location = (*f.at(lx, ly), z)
+
+
 def vanity(f):
-    """Drawer unit with rectangular vessel basins and wall taps; finish/top/tap come from the client photos."""
-    w, d = f.w, f.d
-    tap = f.it.get("tap", "brass")
-    f.part((0, 0, 0.62), (w, d, 0.42), f.it.get("finish", "oak"), 0.004)
-    f.part((0, -d / 2 - 0.002, 0.62), (w - 0.02, 0.004, 0.006), "black", 0.0)  # drawer split line
-    f.part((0, 0, 0.845), (w + 0.01, d + 0.01, 0.03), f.it.get("top", "marble"), 0.003)
+    """Vanity as in the client photos: one two-drawer unit per basin (on black legs if "legs"), stone top,
+    white rectangular vessel basins, wall spouts, black-framed mirrors (arched if "arch") with a warm LED halo."""
+    w, d, it = f.w, f.d, f.it
+    tap, body = it.get("tap", "brass"), it.get("finish", "oak")
     basins = 2 if w > 1.1 else 1
+    bw = w / basins
     for i in range(basins):
-        x = -w / 2 + w / basins * (i + 0.5)
-        f.part((x, -0.03, 0.92), (0.46, 0.32, 0.12), "ceramic", 0.02)
-        f.part((x, d / 2 - 0.02, 1.08), (0.03, 0.2, 0.02), tap, 0.004)  # wall spout
-    for i in range(basins):  # one black-framed mirror per basin
-        x = -w / 2 + w / basins * (i + 0.5)
-        mw = min(0.7, w / basins - 0.1)
-        f.part((x, d / 2 + 0.008, 1.6), (mw + 0.03, 0.012, 0.93), "frame", 0.003)
-        f.part((x, d / 2 + 0.001, 1.6), (mw, 0.01, 0.9), "mirror", 0.002)
+        x = -w / 2 + bw * (i + 0.5)
+        uw = bw - (0.06 if it.get("legs") else 0.01)
+        f.part((x, 0.02, 0.6), (uw, d - 0.04, 0.46), body, 0.004)
+        if it.get("legs"):
+            for lx in (x - uw / 2 + 0.03, x + uw / 2 - 0.03):
+                for ly in (-d / 2 + 0.06, d / 2 - 0.06):
+                    f.part((lx, ly, 0.185), (0.015, 0.015, 0.37), "black", 0.0)
+        for zc in (0.485, 0.715):  # two drawer fronts
+            f.part((x, -d / 2 + 0.01, zc), (uw - 0.004, 0.02, 0.22), body, 0.003)
+            hw = 0.06 if it.get("legs") else uw * 0.7
+            f.part((x, -d / 2 - 0.006, zc + 0.07), (hw, 0.012, 0.012), "black" if it.get("legs") else tap, 0.003)
+        bx = min(0.46, bw - 0.12)
+        f.part((x, -0.03, 0.925), (bx, 0.32, 0.13), "ceramic", 0.02)
+        f.part((x, d / 2 - 0.03, 1.08), (0.025, 0.18, 0.02), tap, 0.004)  # wall spout
+        f.part((x + 0.08, d / 2 - 0.005, 1.08), (0.1, 0.01, 0.12), tap, 0.003)  # mixer plate
+    f.part((0, 0, 0.845), (w + 0.01, d + 0.01, 0.03), it.get("top", "marble"), 0.003)
+    for i in range(basins):  # mirror per basin: LED halo, black frame, glass
+        x = -w / 2 + bw * (i + 0.5)
+        mw = bw * 0.72 if basins == 2 else bw + 0.15
+        top = 2.05
+        rect_top = top - mw / 2 if it.get("arch") else top
+        for mat, grow, y in (("led", 0.04, d / 2 - 0.004), ("frame", 0.016, d / 2 - 0.012), ("mirror", 0.0, d / 2 - 0.02)):
+            f.part((x, y, (1.2 + rect_top) / 2), (mw + grow, 0.006, rect_top - 1.2 + grow), mat, 0.0)
+            if it.get("arch"):
+                _disc(f, mat, x, y, rect_top, (mw + grow) / 2)
+
+
+def radiator(f):
+    """Slim black column radiator (main bath photo)."""
+    n = max(3, int(f.w / 0.045))
+    for k in range(n):
+        f.part((-f.w / 2 + f.w / n * (k + 0.5), 0, 0.15 + f.h / 2), (0.03, f.d, f.h), "black", 0.006)
+
+
+def cladding(f):
+    """Wall tiles over a wall face: a thin panel of item["finish"], h high, with an optional black trim on top
+    and an optional warm LED strip under the ceiling (bath 2 photo)."""
+    f.part((0, 0, f.h / 2), (f.w, f.d, f.h), f.it["finish"], 0.0)
+    if f.it.get("trim"):
+        f.part((0, 0, f.h), (f.w, f.d + 0.008, 0.012), "black", 0.0)
+    if f.it.get("led"):
+        f.part((0, 0, CEILING - 0.03), (f.w, f.d + 0.03, 0.012), "led", 0.0)
 
 
 def shower(f):
