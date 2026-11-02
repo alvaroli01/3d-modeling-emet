@@ -22,6 +22,7 @@ const viewer = new Viewer({
   container: "walk",
   navbar: false, // our own mode buttons sit bottom-left; zoom stays on scroll/pinch
   defaultZoomLvl: 0,
+  maxFov: 110, // wider default view so rooms read roomier; geometry stays at real size
   touchmoveTwoFingers: false,
   plugins: [
     MarkersPlugin,

@@ -39,7 +39,7 @@ def make_materials(assets):
     return {
         "stone": mt.pbr("stone", a("floor_stone"), s("floor_stone"), rough_mul=0.6),
         "wood_floor": mt.pbr("wood_floor", a("floor_wood"), s("floor_wood")),
-        "plaster": mt.pbr("plaster", a("wall_plaster"), s("wall_plaster"), tint=(0.97, 0.93, 0.86), normal_strength=0.6, desaturate=True),
+        "plaster": mt.pbr("plaster", a("wall_plaster"), s("wall_plaster"), tint=(0.99, 0.98, 0.96), normal_strength=0.6, desaturate=True),
         "ceiling": mt.pbr("ceiling", a("wall_plaster"), s("wall_plaster"), tint=(0.98, 0.96, 0.92), normal_strength=0.3, desaturate=True),
         "travertine": mt.pbr("travertine", a("bath_wall"), s("bath_wall"), rough_mul=0.8),
         "marble": mt.pbr("marble", a("counter"), s("counter"), rough_mul=0.5),
@@ -49,7 +49,7 @@ def make_materials(assets):
         "white_linen": mt.pbr("white_linen", a("linen"), s("linen"), tint=(1.0, 0.98, 0.94), desaturate=True),
         "rug": mt.pbr("rug", a("linen"), 0.25, tint=(0.7, 0.62, 0.5), normal_strength=2.0, desaturate=True),
         "leather": mt.pbr("leather", a("leather"), s("leather")),
-        "green": mt.paint("green", (0.035, 0.075, 0.05), rough=0.55),
+        "walnut": mt.pbr("walnut", a("wood_oak"), s("wood_oak"), tint=(0.3, 0.2, 0.14), rough_mul=0.8),
         "black": mt.paint("black", (0.015, 0.015, 0.015), rough=0.5),
         "black_glass": mt.paint("black_glass", (0.01, 0.01, 0.012), rough=0.05, coat=1.0),
         "ceramic": mt.paint("ceramic", (0.92, 0.92, 0.9), rough=0.08, coat=1.0),
@@ -58,7 +58,7 @@ def make_materials(assets):
         "mirror": mt.metal("mirror", (0.95, 0.95, 0.95), rough=0.02),
         "frame": mt.metal("frame", (0.03, 0.03, 0.03), rough=0.4),
         "glass": mt.glass("glass"),
-        "door": mt.paint("door", (0.9, 0.88, 0.84), rough=0.35),
+        "door": mt.paint("door", (0.05, 0.05, 0.05), rough=0.4),  # dark doors as in the client photos
     }
 
 
@@ -211,7 +211,7 @@ def render_settings(samples=64):
     c = scene.cycles
     c.samples, c.use_denoising, c.max_bounces, c.caustics_reflective, c.caustics_refractive = samples, True, 10, False, False
     c.sample_clamp_indirect = 8.0
-    c.film_exposure = 1.7
+    c.film_exposure = 2.1  # brighter so rooms read open
     view = scene.view_settings
     for vt in ("AgX", "Filmic"):
         try:

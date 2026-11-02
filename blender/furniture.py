@@ -52,14 +52,10 @@ def wardrobe(f):
 
 
 def shaker(f, x, y_front, z0, z1, width, pull="bar"):
-    """Shaker door on a cabinet face at local y_front: flat panel, raised 6 cm frame, brass pull."""
-    h, t = z1 - z0, 0.06
+    """Flat walnut slab door on a cabinet face at local y_front, brass pull (client reference photo)."""
+    h = z1 - z0
     zc = (z0 + z1) / 2
-    f.part((x, y_front - 0.009, zc), (width - 0.004, 0.018, h - 0.004), "green", 0.002)
-    for dx in (-(width / 2 - t / 2), width / 2 - t / 2):  # stiles
-        f.part((x + dx, y_front - 0.022, zc), (t, 0.01, h - 0.006), "green", 0.002)
-    for dz in (-(h / 2 - t / 2), h / 2 - t / 2):  # rails
-        f.part((x, y_front - 0.022, zc + dz), (width - 2 * t, 0.01, t), "green", 0.002)
+    f.part((x, y_front - 0.009, zc), (width - 0.004, 0.018, h - 0.004), "walnut", 0.002)
     if pull == "bar":
         f.part((x, y_front - 0.04, z1 - 0.07), (min(0.3, width * 0.5), 0.014, 0.012), "brass", 0.004)
     elif pull == "knob":
@@ -69,7 +65,7 @@ def shaker(f, x, y_front, z0, z1, width, pull="bar"):
 def kitchen_run(f):
     w, d = f.w, f.d
     f.part((0, 0.03, 0.05), (w, d - 0.08, 0.1), "black", 0.0)  # recessed plinth
-    f.part((0, 0.01, 0.49), (w, d - 0.04, 0.78), "green", 0.002)  # carcass
+    f.part((0, 0.01, 0.49), (w, d - 0.04, 0.78), "walnut", 0.002)  # carcass
     n = int(round(w / 0.6))
     for k in range(n):
         x = -w / 2 + w / n * (k + 0.5)
@@ -98,7 +94,7 @@ def island(f):
     body = d - 0.28  # 28 cm worktop overhang on the stool side (front)
     yb = 0.14
     f.part((0, yb + 0.02, 0.05), (w - 0.12, body - 0.08, 0.1), "black", 0.0)
-    f.part((0, yb, 0.49), (w - 0.08, body, 0.78), "green", 0.002)
+    f.part((0, yb, 0.49), (w - 0.08, body, 0.78), "walnut", 0.002)
     for k in range(3):  # doors on the kitchen side (back, +y)
         x = -w / 2 + 0.04 + (w - 0.08) / 3 * (k + 0.5)
         f.it_rot, f.rot = f.rot, f.rot + math.pi
@@ -110,7 +106,7 @@ def island(f):
 
 
 def tall_unit(f):
-    f.part((0, 0.01, f.h / 2), (f.w, f.d - 0.02, f.h), "green", 0.003)
+    f.part((0, 0.01, f.h / 2), (f.w, f.d - 0.02, f.h), "walnut", 0.003)
     for x in (-f.w / 4, f.w / 4):
         shaker(f, x, -f.d / 2 + 0.02, 0.05, f.h - 0.02, f.w / 2, pull="knob")
     f.part((0, 0, f.h + (CEILING - f.h) / 2), (f.w, f.d, CEILING - f.h), "plaster", 0.0)
