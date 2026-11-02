@@ -49,6 +49,8 @@ def make_materials(assets):
         "white_linen": mt.pbr("white_linen", a("linen"), s("linen"), tint=(1.0, 0.98, 0.94), desaturate=True),
         "rug": mt.pbr("rug", a("linen"), 0.25, tint=(0.7, 0.62, 0.5), normal_strength=2.0, desaturate=True),
         "leather": mt.pbr("leather", a("leather"), s("leather")),
+        "grey_stone": mt.pbr("grey_stone", a("floor_stone"), s("floor_stone"), tint=(0.5, 0.5, 0.5), rough_mul=0.5, desaturate=True),
+        "cream": mt.paint("cream", (0.78, 0.74, 0.68), rough=0.45),
         "walnut": mt.pbr("walnut", a("wood_oak"), s("wood_oak"), tint=(0.3, 0.2, 0.14), rough_mul=0.8),
         "black": mt.paint("black", (0.015, 0.015, 0.015), rough=0.5),
         "black_glass": mt.paint("black_glass", (0.01, 0.01, 0.012), rough=0.05, coat=1.0),
@@ -88,16 +90,24 @@ def build_shell(plan, M, C):
         if r["floor"] in floor_mat:  # stone is the slab itself; wood rooms get an overlay that runs under the walls
             prism(f"floor_{r['id']}", offset_polygon(r["polygon"], 0.04), 0.0, 0.004, floor_mat[r["floor"]], C["Floors"])
 
-    baths = [r["polygon"] for r in plan["rooms"] if r["floor"] == "tile"]
+    bath_mats, baths = [], []  # (polygon, material slot) for each bathroom's wall finish
+    for r in plan["rooms"]:
+        if r["floor"] == "tile":
+            m = M[r.get("wall", "travertine")]
+            if m not in bath_mats:
+                bath_mats.append(m)
+            baths.append((r["polygon"], 1 + bath_mats.index(m)))
     for w in plan["walls"]:
         for i, piece in enumerate(wall_pieces(w, plan["openings"], ceiling)):
             b = piece_box(w, piece)
             ob = box(f"wall_{w['id']}_{i}", b["center"], b["size"], b["rot_z"], M["plaster"], C["Walls"], bevel=0.003)
-            ob.data.materials.append(M["travertine"])
-            for poly in ob.data.polygons:  # faces looking into a bathroom are travertine
+            for m in bath_mats:
+                ob.data.materials.append(m)
+            for poly in ob.data.polygons:  # faces looking into a bathroom take that bathroom's wall finish
                 probe = poly.center + poly.normal * 0.08
-                if abs(poly.normal.z) < 0.5 and any(point_in_polygon((probe.x, probe.y), bp) for bp in baths):
-                    poly.material_index = 1
+                slot = next((i for bp, i in baths if point_in_polygon((probe.x, probe.y), bp)), None)
+                if abs(poly.normal.z) < 0.5 and slot:
+                    poly.material_index = slot
 
 
 def build_openings(plan, M, C):

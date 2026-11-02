@@ -40,12 +40,13 @@ class Item:
 
 def wardrobe(f):
     w, d, h = f.w, f.d, f.h
-    f.part((0, 0.01, h / 2), (w, d - 0.02, h), "oak")
+    finish = f.it.get("finish", "oak")
+    f.part((0, 0.01, h / 2), (w, d - 0.02, h), finish)
     doors = max(1, round(w / 0.55))
     dw = w / doors
     for i in range(doors):
         x = -w / 2 + dw * (i + 0.5)
-        f.part((x, -d / 2 + 0.01, h / 2 + 0.01), (dw - 0.004, 0.02, h - 0.02), "oak", 0.002)
+        f.part((x, -d / 2 + 0.01, h / 2 + 0.01), (dw - 0.004, 0.02, h - 0.02), finish, 0.002)
         side = 1 if i % 2 == 0 else -1  # pulls meet in the middle of each pair of doors
         f.part((x + side * (dw / 2 - 0.04), -d / 2 - 0.012, 1.05), (0.012, 0.02, 0.35), "brass", 0.003)
     f.part((0, 0, h + (CEILING - h) / 2), (w, d, CEILING - h), "plaster", 0.0)  # filler up to the ceiling
@@ -113,23 +114,50 @@ def tall_unit(f):
 
 
 def vanity(f):
+    """Drawer unit with rectangular vessel basins and wall taps; finish/top/tap come from the client photos."""
     w, d = f.w, f.d
-    f.part((0, 0, 0.62), (w, d, 0.42), "oak", 0.004)
-    f.part((0, 0, 0.845), (w + 0.01, d + 0.01, 0.03), "marble", 0.003)
+    tap = f.it.get("tap", "brass")
+    f.part((0, 0, 0.62), (w, d, 0.42), f.it.get("finish", "oak"), 0.004)
+    f.part((0, -d / 2 - 0.002, 0.62), (w - 0.02, 0.004, 0.006), "black", 0.0)  # drawer split line
+    f.part((0, 0, 0.845), (w + 0.01, d + 0.01, 0.03), f.it.get("top", "marble"), 0.003)
     basins = 2 if w > 1.1 else 1
     for i in range(basins):
         x = -w / 2 + w / basins * (i + 0.5)
-        f.cyl((x, -0.03, 0.9), 0.19, 0.09, "ceramic", r_top=0.2)
-        f.cyl((x, d / 2 - 0.06, 0.96), 0.012, 0.22, "brass")
-    f.part((0, d / 2 + 0.005, 1.55), (w - 0.1, 0.01, 0.8), "mirror", 0.002)
+        f.part((x, -0.03, 0.92), (0.46, 0.32, 0.12), "ceramic", 0.02)
+        f.part((x, d / 2 - 0.02, 1.08), (0.03, 0.2, 0.02), tap, 0.004)  # wall spout
+    for i in range(basins):  # one black-framed mirror per basin
+        x = -w / 2 + w / basins * (i + 0.5)
+        mw = min(0.7, w / basins - 0.1)
+        f.part((x, d / 2 + 0.008, 1.6), (mw + 0.03, 0.012, 0.93), "frame", 0.003)
+        f.part((x, d / 2 + 0.001, 1.6), (mw, 0.01, 0.9), "mirror", 0.002)
 
 
 def shower(f):
     w, d = f.w, f.d
     f.part((0, 0, 0.02), (w, d, 0.04), "ceramic", 0.005)
-    f.part((-0.12, -d / 2 + 0.01, 1.04), (w - 0.25, 0.01, 1.98), "glass", 0.002)
-    f.part((0.2 - w / 2 + 0.1, d / 2 - 0.15, 2.15), (0.25, 0.25, 0.01), "brass", 0.002)
-    f.cyl((0, d / 2 - 0.03, 1.1), 0.03, 0.08, "brass")
+    tap = f.it.get("tap", "brass")
+    gw = w - 0.25
+    f.part((-0.12, -d / 2 + 0.01, 1.04), (gw, 0.01, 1.98), "glass", 0.002)
+    for x in (-0.12 - gw / 2, -0.12 + gw / 2):  # thin black profiles like the client photos
+        f.part((x, -d / 2 + 0.01, 1.04), (0.02, 0.025, 1.98), "frame", 0.002)
+    f.part((-0.12, -d / 2 + 0.01, 2.03), (gw, 0.025, 0.02), "frame", 0.002)
+    f.part((0.2 - w / 2 + 0.1, d / 2 - 0.15, 2.15), (0.25, 0.25, 0.01), tap, 0.002)
+    f.cyl((0, d / 2 - 0.03, 1.1), 0.03, 0.08, tap)
+
+
+def pendant_glass(f):
+    """Brass and ribbed glass pendant over the island (client kitchen photo), with its own warm bulb."""
+    r, h = f.w / 2, f.h
+    z0 = 1.65  # bottom of the shade, ~0.75 m above the worktop
+    f.cyl((0, 0, z0 + h / 2), r, h, "glass", r_top=r * 0.8)
+    f.cyl((0, 0, z0 + h + 0.015), r * 0.55, 0.03, "brass")
+    f.cyl((0, 0, (z0 + h + CEILING) / 2), 0.004, CEILING - z0 - h, "black")
+    f.cyl((0, 0, CEILING - 0.01), 0.06, 0.02, "brass")
+    light = bpy.data.lights.new(f.it["id"] + "_bulb", "POINT")
+    light.energy, light.color, light.shadow_soft_size = 30, (1.0, 0.72, 0.45), 0.03
+    ob = bpy.data.objects.new(f.it["id"] + "_bulb", light)
+    ob.location = (*f.it["pos"], z0 + h * 0.45)
+    f.coll.objects.link(ob)
 
 
 def wc(f):
