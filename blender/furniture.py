@@ -49,7 +49,7 @@ def wardrobe(f):
         f.part((x, -d / 2 + 0.01, h / 2 + 0.01), (dw - 0.004, 0.02, h - 0.02), finish, 0.002)
         side = 1 if i % 2 == 0 else -1  # pulls meet in the middle of each pair of doors
         f.part((x + side * (dw / 2 - 0.04), -d / 2 - 0.012, 1.05), (0.012, 0.02, 0.35), "brass", 0.003)
-    f.part((0, 0, h + (CEILING - h) / 2), (w, d, CEILING - h), "plaster", 0.0)  # filler up to the ceiling
+    f.part((0, 0, h + (CEILING - h) / 2), (w, d, CEILING - h), f.it.get("finish", "plaster"), 0.0)  # filler up to the ceiling
 
 
 def shaker(f, x, y_front, z0, z1, width, pull="bar"):
@@ -111,10 +111,21 @@ def island(f):
 
 
 def tall_unit(f):
-    f.part((0, 0.01, f.h / 2), (f.w, f.d - 0.02, f.h), "walnut", 0.003)
-    for x in (-f.w / 4, f.w / 4):
-        shaker(f, x, -f.d / 2 + 0.02, 0.05, f.h - 0.02, f.w / 2, pull="knob")
-    f.part((0, 0, f.h + (CEILING - f.h) / 2), (f.w, f.d, CEILING - f.h), "plaster", 0.0)
+    """Walnut column units to the ceiling as in the client kitchen photo: a full-height door per ~0.6 m, every second
+    one split like a fridge column, long vertical brass bars meeting at the middle of each pair."""
+    w, d, h = f.w, f.d, f.h
+    f.part((0, 0.01, CEILING / 2), (w, d - 0.02, CEILING), "walnut", 0.003)
+    n = max(1, round(w / 0.6))
+    uw = w / n
+    for k in range(n):
+        x = -w / 2 + uw * (k + 0.5)
+        side = 1 if k % 2 == 0 else -1
+        doors = [(0.05, CEILING - 0.02)] if k % 2 == 0 else [(0.05, 1.3), (1.3, CEILING - 0.02)]
+        for z0, z1 in doors:
+            shaker(f, x, -d / 2 + 0.02, z0, z1, uw, pull=None)
+            bar = min(0.6, (z1 - z0) * 0.6)
+            zc = 1.05 if z0 < 1 else min(z0 + 0.45, (z0 + z1) / 2)
+            f.part((x + side * (uw / 2 - 0.06), -d / 2 - 0.025, zc), (0.016, 0.022, bar), "brass", 0.004)
 
 
 def _disc(f, mat, lx, ly, z, r):
@@ -194,8 +205,8 @@ def pendant_glass(f):
     """Brass and ribbed glass pendant over the island (client kitchen photo), with its own warm bulb."""
     r, h = f.w / 2, f.h
     z0 = 1.65  # bottom of the shade, ~0.75 m above the worktop
-    f.cyl((0, 0, z0 + h / 2), r, h, "glass", r_top=r * 0.8)
-    f.cyl((0, 0, z0 + h + 0.015), r * 0.55, 0.03, "brass")
+    f.cyl((0, 0, z0 + h / 2), r, h, "frosted")  # ribbed glass cylinder
+    f.cyl((0, 0, z0 + h + 0.02), r * 0.75, 0.04, "brass")
     f.cyl((0, 0, (z0 + h + CEILING) / 2), 0.004, CEILING - z0 - h, "black")
     f.cyl((0, 0, CEILING - 0.01), 0.06, 0.02, "brass")
     light = bpy.data.lights.new(f.it["id"] + "_bulb", "POINT")

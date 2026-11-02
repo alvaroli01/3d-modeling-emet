@@ -29,7 +29,7 @@
  },
  "counter": {
   "source": "ambientcg",
-  "id": "Marble020",
+  "id": "Marble012",
   "kind": "texture",
   "res": "2K",
   "scale_m": 1.6
