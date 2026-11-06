@@ -6,8 +6,8 @@
    "id": "s01",
    "name": "Salón",
    "room": "salon",
-   "panorama": "media/panos/s01.jpg",
-   "panorama_small": "media/panos/s01_2k.jpg",
+   "panorama": "media/panos/s01.jpg?v=976f5558",
+   "panorama_small": "media/panos/s01_2k.jpg?v=533df4f3",
    "plan_xy": [
     4.6,
     2.2
@@ -27,8 +27,8 @@
    "id": "s02",
    "name": "Comedor",
    "room": "salon",
-   "panorama": "media/panos/s02.jpg",
-   "panorama_small": "media/panos/s02_2k.jpg",
+   "panorama": "media/panos/s02.jpg?v=557fc99b",
+   "panorama_small": "media/panos/s02_2k.jpg?v=c5af0075",
    "plan_xy": [
     7.4,
     6.4
@@ -55,8 +55,8 @@
    "id": "s03",
    "name": "Cocina",
    "room": "salon",
-   "panorama": "media/panos/s03.jpg",
-   "panorama_small": "media/panos/s03_2k.jpg",
+   "panorama": "media/panos/s03.jpg?v=6089caff",
+   "panorama_small": "media/panos/s03_2k.jpg?v=7ecd25ce",
    "plan_xy": [
     7.4,
     9.0
@@ -76,8 +76,8 @@
    "id": "s06",
    "name": "Dormitorio 1",
    "room": "dorm1",
-   "panorama": "media/panos/s06.jpg",
-   "panorama_small": "media/panos/s06_2k.jpg",
+   "panorama": "media/panos/s06.jpg?v=c0ea0ddd",
+   "panorama_small": "media/panos/s06_2k.jpg?v=019174c3",
    "plan_xy": [
     2.9,
     3.5
@@ -89,8 +89,8 @@
    "id": "s07",
    "name": "Dormitorio 2",
    "room": "dorm2",
-   "panorama": "media/panos/s07.jpg",
-   "panorama_small": "media/panos/s07_2k.jpg",
+   "panorama": "media/panos/s07.jpg?v=ac4a1498",
+   "panorama_small": "media/panos/s07_2k.jpg?v=52672711",
    "plan_xy": [
     4.8,
     9.0
@@ -102,8 +102,8 @@
    "id": "s10",
    "name": "Dormitorio principal",
    "room": "master",
-   "panorama": "media/panos/s10.jpg",
-   "panorama_small": "media/panos/s10_2k.jpg",
+   "panorama": "media/panos/s10.jpg?v=10764498",
+   "panorama_small": "media/panos/s10_2k.jpg?v=9e2bd7ac",
    "plan_xy": [
     8.2,
     15.95
@@ -123,8 +123,8 @@
    "id": "s15",
    "name": "Vestidor",
    "room": "master",
-   "panorama": "media/panos/s15.jpg",
-   "panorama_small": "media/panos/s15_2k.jpg",
+   "panorama": "media/panos/s15.jpg?v=4529302d",
+   "panorama_small": "media/panos/s15_2k.jpg?v=256812f3",
    "plan_xy": [
     11.479,
     19.75
@@ -136,8 +136,8 @@
    "id": "s12",
    "name": "Baño principal",
    "room": "bano1",
-   "panorama": "media/panos/s12.jpg",
-   "panorama_small": "media/panos/s12_2k.jpg",
+   "panorama": "media/panos/s12.jpg?v=ac1dc979",
+   "panorama_small": "media/panos/s12_2k.jpg?v=6681b410",
    "plan_xy": [
     8.3,
     14.8
@@ -677,5 +677,10 @@
     ]
    ]
   }
- ]
+ ],
+ "media_v": {
+  "floorplan.jpg": "cf975c2e",
+  "dollhouse.glb": "14b9db69",
+  "poster.jpg": "1dc2ee81"
+ }
 }

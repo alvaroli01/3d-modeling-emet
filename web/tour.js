@@ -8,8 +8,8 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-const tour = await (await fetch("data/tour.json")).json();
-const plan = await (await fetch("media/floorplan.json")).json();
+const tour = await (await fetch("data/tour.json", { cache: "no-cache" })).json();
+const plan = await (await fetch("media/floorplan.json", { cache: "no-cache" })).json();
 const byId = Object.fromEntries(tour.nodes.map((n) => [n.id, n]));
 document.getElementById("title").textContent = tour.name;
 const roomLabel = document.getElementById("room");
@@ -28,7 +28,7 @@ const viewer = new Viewer({
   container: "walk",
   navbar: false, // our own mode buttons sit bottom-left; zoom stays on scroll/pinch
   defaultZoomLvl: 0,
-  defaultYaw: byId[tour.start].yaw,
+  defaultYaw: byId[tour.start].yaw ?? 0, // older tour.json files have no yaw
   maxFov: 90, // wide enough to read the room, narrow enough to avoid fish-eye edges
   touchmoveTwoFingers: false,
   plugins: [
@@ -121,7 +121,7 @@ vt.addEventListener("node-changed", ({ node }) => {
 
 // ---- floor plan ----
 const img = document.getElementById("plan-img");
-img.src = "media/floorplan.jpg";
+img.src = `media/floorplan.jpg?v=${tour.media_v?.["floorplan.jpg"] ?? ""}`;
 document.querySelector(".plan-wrap").style.setProperty("--plan-ratio", plan.width / plan.height);
 const dots = document.getElementById("plan-dots");
 for (const n of tour.nodes) {
@@ -169,7 +169,7 @@ function initDoll() {
   }
   scene.add(pins);
   const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/libs/draco/gltf/");
-  new GLTFLoader().setDRACOLoader(draco).load("media/dollhouse.glb", (g) => scene.add(g.scene));
+  new GLTFLoader().setDRACOLoader(draco).load(`media/dollhouse.glb?v=${tour.media_v?.["dollhouse.glb"] ?? ""}`, (g) => scene.add(g.scene));
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   canvas.addEventListener("dblclick", (e) => {
     const r = canvas.getBoundingClientRect();
@@ -202,7 +202,7 @@ function setMode(mode) {
 function goTo(id) {
   setMode("walk");
   current = byId[id];
-  vt.setCurrentNode(id, { rotateTo: { yaw: byId[id].yaw, pitch: 0 }, rotation: true });
+  vt.setCurrentNode(id, { rotateTo: { yaw: byId[id].yaw ?? 0, pitch: 0 }, rotation: true });
 }
 document.querySelectorAll(".tools button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
