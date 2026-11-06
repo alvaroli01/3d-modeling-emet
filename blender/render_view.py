@@ -25,6 +25,7 @@ p.add_argument("--exposure", type=float)
 p.add_argument("--wb", type=float, help="white balance temperature in K; lower neutralises the warm sun")
 p.add_argument("--hide", nargs="*", default=[], help="object name prefixes to hide in this shot (e.g. a curtain right in front of the lens)")
 p.add_argument("--fill", type=float, default=1.0, help="multiplier on the soft ceiling lights")
+p.add_argument("--clay", action="store_true", help="every surface plain white (bare 3D model), windows stay glass")
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 scene = bpy.context.scene
@@ -33,6 +34,16 @@ for o in bpy.data.objects:
         o.hide_render = True
 use_gpu()
 apply_look(scene, a.fill, a.exposure, a.wb)
+if a.clay:  # bare-model stage for the website: white clay everywhere except glass, so daylight still comes in
+    clay = bpy.data.materials.new("clay")
+    clay.use_nodes = True
+    b = clay.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value = (0.82, 0.82, 0.8, 1), 0.7
+    for o in bpy.data.objects:
+        for slot in getattr(o, "material_slots", []):
+            m = slot.material
+            if m and not any(k in m.name.lower() for k in ("glass", "sheer", "emission", "bulb", "light")):
+                slot.material = clay
 cam = bpy.data.objects.new("view_cam", bpy.data.cameras.new("view_cam"))
 scene.collection.objects.link(cam)
 cam.data.lens, cam.data.clip_start = a.lens, 0.05
