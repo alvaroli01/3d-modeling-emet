@@ -1,6 +1,7 @@
 """Write web/data/tour.json (nodes, links, plan positions) from plan/flat.json.
 
-Usage: python3 tools/make_tour.py plan/flat.json web/data/tour.json
+Usage: python3 tools/make_tour.py plan/flat.json web/data/tour.json [s01 s02 ...]
+Spot ids after the output path keep only those spots (links to dropped spots are removed).
 Panos are rendered with yaw 0 facing +y (plan up); yaw grows clockwise, so east is +pi/2.
 """
 import json
@@ -36,11 +37,12 @@ def blockers(plan):
     return out
 
 
-def build_tour(plan):
+def build_tour(plan, ids=None):
     rooms = {r["id"]: r["name"] for r in plan["rooms"]}
-    spots = {s["id"]: s for s in plan["spots"]}
+    kept = [s for s in plan["spots"] if ids is None or s["id"] in ids]
+    spots = {s["id"]: s for s in kept}
     nodes = []
-    for s in plan["spots"]:
+    for s in kept:
         nodes.append({
             "id": s["id"],
             "name": s.get("name") or rooms[s["room"]],
@@ -48,16 +50,17 @@ def build_tour(plan):
             "panorama": f"media/panos/{s['id']}.jpg",
             "panorama_small": f"media/panos/{s['id']}_2k.jpg",
             "plan_xy": s["pos"],
+            "yaw": math.radians(s.get("yaw", 0)),  # the view the room opens on
             "links": [{"nodeId": o, "position": {"yaw": link_yaw(s["pos"], spots[o]["pos"]), "pitch": LINK_PITCH}}
-                      for o in s["links"]],
+                      for o in s["links"] if o in spots],
         })
-    start = next((s["id"] for s in plan["spots"] if s["room"] == "salon"), plan["spots"][0]["id"])
+    start = next((s["id"] for s in kept if s["room"] == "salon"), kept[0]["id"])
     return {"name": plan.get("name", ""), "start": start, "nodes": nodes, "blockers": blockers(plan),
             "rooms": [{"id": r["id"], "name": r["name"], "polygon": r["polygon"]} for r in plan["rooms"]]}
 
 
 if __name__ == "__main__":
-    tour = build_tour(load_plan(sys.argv[1]))
+    tour = build_tour(load_plan(sys.argv[1]), sys.argv[3:] or None)
     os.makedirs(os.path.dirname(sys.argv[2]), exist_ok=True)
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         json.dump(tour, f, ensure_ascii=False, indent=1)

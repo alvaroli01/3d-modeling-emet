@@ -1,97 +1,97 @@
 {
- "sofa": {
-  "id": "83908c04-8235-414f-80f6-d5f4be799502",
-  "name": "Sofa Tarantino",
-  "license": "royalty_free"
- },
- "dining_chair": {
-  "id": "7df8d9e2-7b69-4859-8fc6-6c886b45ec4f",
-  "name": "Madrid Dining Chair",
-  "license": "royalty_free"
- },
- "dining_table": {
-  "id": "3524fa7f-03da-4318-b237-959fe84fcb1e",
-  "name": "Arlos Dining Table",
-  "license": "royalty_free"
- },
- "stool": {
-  "id": "5e6cf076-7d2c-4f84-affc-410e4633939f",
-  "name": "High Bar Chair",
-  "license": "royalty_free"
- },
- "pendant": {
-  "id": "f40f1b2c-0305-4672-b3be-4453f6cce7e4",
-  "name": "Black pendant light",
-  "license": "royalty_free"
- },
- "curtain": {
-  "id": "1d412d72-3253-449c-848b-6dfd5f3d3eed",
-  "name": "Gray linen curtain",
-  "license": "royalty_free"
- },
- "bed": {
-  "id": "a3c4d119-4447-4b78-a1ca-d6f57309c9d0",
-  "name": "Double-size bed Flow Gaudi",
-  "license": "royalty_free"
- },
- "vase": {
-  "id": "05f98df6-4964-4e1d-867b-159613861fdd",
-  "name": "Ceramic Vase 04",
-  "license": "cc_zero"
- },
- "vase_branches": {
-  "id": "29701803-61e0-4bfb-a141-da3d99af3101",
-  "name": "Deco Vase",
-  "license": "royalty_free"
- },
- "books": {
-  "id": "21733b10-75b3-4315-ad5d-d0dba6976f6e",
-  "name": "Individual Book Collection 1",
-  "license": "royalty_free"
- },
- "kettle": {
-  "id": "e75a6eeb-92cb-492a-97ba-857b0dab6429",
-  "name": "Electric Kettle",
-  "license": "royalty_free"
- },
- "plant_tall": {
-  "id": "b2089c42-d9b2-4a0d-bb8f-aa01f0c16ff8",
-  "name": "Plants Bird Of ParadiseBird Vase",
-  "license": "royalty_free"
- },
- "plant_small": {
-  "id": "81d0ddb7-6dce-4f1b-93be-79bd1abf6b67",
-  "name": "Indoor Snake Plant",
-  "license": "royalty_free"
- },
- "fruit_bowl": {
-  "id": "4a12737d-2a32-4da8-898d-bce4dbff20b2",
-  "name": "Simple Fruit Bowl",
-  "license": "royalty_free"
- },
- "boards": {
-  "id": "ffb1c920-c827-469d-bc3d-8ee115608cf5",
-  "name": "SJ-wood serve   set 01",
-  "license": "royalty_free"
- },
- "art_tree": {
-  "id": "63586977-c4aa-443d-b6db-a2b970595b53",
-  "name": "Tree painting",
-  "license": "cc_zero"
- },
- "art_line": {
-  "id": "9491d391-c196-46b6-b575-eb8a3772e3ec",
-  "name": "Vectorial Painting Wall Art/Canvas Frame",
-  "license": "royalty_free"
- },
- "wardrobe": {
-  "id": "3c6e913a-634d-49c2-b813-dc8e1ae94061",
-  "name": "My closet by Porada",
-  "license": "royalty_free"
- },
- "desk_chair": {
-  "id": "4267dc93-5acb-40d3-93e1-e2ece7f3e5af",
-  "name": "HM Embody Chair Graphite/Black",
-  "license": "royalty_free"
- }
+  "sofa": {
+    "id": "83908c04-8235-414f-80f6-d5f4be799502",
+    "name": "Sofa Tarantino",
+    "license": "royalty_free"
+  },
+  "dining_chair": {
+    "id": "9db8dc59-259b-4bcd-a197-e3d52605262c",
+    "name": "Invicta II Dining Chair",
+    "license": "royalty_free"
+  },
+  "dining_table": {
+    "id": "3524fa7f-03da-4318-b237-959fe84fcb1e",
+    "name": "Arlos Dining Table",
+    "license": "royalty_free"
+  },
+  "stool": {
+    "id": "7f226638-1830-4386-8515-266b670f6e98",
+    "name": "Bar Stool",
+    "license": "royalty_free"
+  },
+  "pendant": {
+    "id": "f40f1b2c-0305-4672-b3be-4453f6cce7e4",
+    "name": "Black pendant light",
+    "license": "royalty_free"
+  },
+  "curtain": {
+    "id": "1d412d72-3253-449c-848b-6dfd5f3d3eed",
+    "name": "Gray linen curtain",
+    "license": "royalty_free"
+  },
+  "bed": {
+    "id": "a3c4d119-4447-4b78-a1ca-d6f57309c9d0",
+    "name": "Double-size bed Flow Gaudi",
+    "license": "royalty_free"
+  },
+  "vase": {
+    "id": "05f98df6-4964-4e1d-867b-159613861fdd",
+    "name": "Ceramic Vase 04",
+    "license": "cc_zero"
+  },
+  "vase_branches": {
+    "id": "29701803-61e0-4bfb-a141-da3d99af3101",
+    "name": "Deco Vase",
+    "license": "royalty_free"
+  },
+  "books": {
+    "id": "21733b10-75b3-4315-ad5d-d0dba6976f6e",
+    "name": "Individual Book Collection 1",
+    "license": "royalty_free"
+  },
+  "kettle": {
+    "id": "e75a6eeb-92cb-492a-97ba-857b0dab6429",
+    "name": "Electric Kettle",
+    "license": "royalty_free"
+  },
+  "plant_tall": {
+    "id": "b2089c42-d9b2-4a0d-bb8f-aa01f0c16ff8",
+    "name": "Plants Bird Of ParadiseBird Vase",
+    "license": "royalty_free"
+  },
+  "plant_small": {
+    "id": "81d0ddb7-6dce-4f1b-93be-79bd1abf6b67",
+    "name": "Indoor Snake Plant",
+    "license": "royalty_free"
+  },
+  "fruit_bowl": {
+    "id": "4a12737d-2a32-4da8-898d-bce4dbff20b2",
+    "name": "Simple Fruit Bowl",
+    "license": "royalty_free"
+  },
+  "boards": {
+    "id": "ffb1c920-c827-469d-bc3d-8ee115608cf5",
+    "name": "SJ-wood serve   set 01",
+    "license": "royalty_free"
+  },
+  "art_tree": {
+    "id": "63586977-c4aa-443d-b6db-a2b970595b53",
+    "name": "Tree painting",
+    "license": "cc_zero"
+  },
+  "art_line": {
+    "id": "9491d391-c196-46b6-b575-eb8a3772e3ec",
+    "name": "Vectorial Painting Wall Art/Canvas Frame",
+    "license": "royalty_free"
+  },
+  "wardrobe": {
+    "id": "3c6e913a-634d-49c2-b813-dc8e1ae94061",
+    "name": "My closet by Porada",
+    "license": "royalty_free"
+  },
+  "desk_chair": {
+    "id": "4267dc93-5acb-40d3-93e1-e2ece7f3e5af",
+    "name": "HM Embody Chair Graphite/Black",
+    "license": "royalty_free"
+  }
 }

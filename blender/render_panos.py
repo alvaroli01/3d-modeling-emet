@@ -12,6 +12,7 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from blender.gpu import use_gpu  # noqa: E402
+from blender.look import apply_look  # noqa: E402
 
 p = argparse.ArgumentParser()
 p.add_argument("outdir")
@@ -19,10 +20,14 @@ p.add_argument("--samples", type=int, default=128)
 p.add_argument("--width", type=int, default=4096)
 p.add_argument("--ids", nargs="*")
 p.add_argument("--force", action="store_true")
+p.add_argument("--exposure", type=float, default=1.0)  # stills look at 1.4, but panos face the windows
+p.add_argument("--wb", type=float, default=5000)
+p.add_argument("--fill", type=float, default=1.5)
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 scene = bpy.context.scene
 use_gpu()
+apply_look(scene, a.fill, a.exposure, a.wb)
 cam_data = bpy.data.cameras.new("pano")
 cam_data.type = "PANO"
 cam_data.panorama_type = "EQUIRECTANGULAR"

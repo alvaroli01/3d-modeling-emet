@@ -1,117 +1,124 @@
 {
- "floor_stone": {
-  "source": "ambientcg",
-  "id": "Tiles078",
-  "kind": "texture",
-  "res": "4K",
-  "scale_m": 1.2
- },
- "floor_wood": {
-  "source": "polyhaven",
-  "id": "laminate_floor_02",
-  "kind": "texture",
-  "res": "4k",
-  "scale_m": 2.0
- },
- "wall_plaster": {
-  "source": "polyhaven",
-  "id": "beige_wall_001",
-  "kind": "texture",
-  "res": "4k",
-  "scale_m": 2.5
- },
- "bath_wall": {
-  "source": "ambientcg",
-  "id": "Travertine009",
-  "kind": "texture",
-  "res": "4K",
-  "scale_m": 1.2
- },
- "counter": {
-  "source": "ambientcg",
-  "id": "Marble012",
-  "kind": "texture",
-  "res": "2K",
-  "scale_m": 1.6
- },
- "wood_oak": {
-  "source": "polyhaven",
-  "id": "oak_veneer_01",
-  "kind": "texture",
-  "res": "4k",
-  "scale_m": 1.0
- },
- "linen": {
-  "source": "polyhaven",
-  "id": "rough_linen",
-  "kind": "texture",
-  "res": "2k",
-  "scale_m": 0.5
- },
- "leather": {
-  "source": "polyhaven",
-  "id": "brown_leather",
-  "kind": "texture",
-  "res": "2k",
-  "scale_m": 0.6
- },
- "sky": {
-  "source": "polyhaven",
-  "id": "belfast_sunset_puresky",
-  "kind": "hdri",
-  "res": "4k"
- },
- "plant": {
-  "source": "polyhaven",
-  "id": "potted_plant_02",
-  "kind": "model",
-  "res": "2k"
- },
- "pendant": {
-  "source": "polyhaven",
-  "id": "modern_ceiling_lamp_01",
-  "kind": "model",
-  "res": "2k"
- },
- "armchair": {
-  "source": "polyhaven",
-  "id": "modern_arm_chair_01",
-  "kind": "model",
-  "res": "2k"
- },
- "walnut": {
-  "source": "polyhaven",
-  "id": "walnut_veneer",
-  "kind": "texture",
-  "res": "2k",
-  "scale_m": 1.2
- },
- "stone_dark": {
-  "source": "ambientcg",
-  "id": "Marble023",
-  "kind": "texture",
-  "res": "2K",
-  "scale_m": 2.4
- },
- "stone_beige": {
-  "source": "ambientcg",
-  "id": "Marble024",
-  "kind": "texture",
-  "res": "2K",
-  "scale_m": 1.2
- },
- "stone_light": {
-  "source": "ambientcg",
-  "id": "Marble012",
-  "kind": "texture",
-  "res": "2K",
-  "scale_m": 1.2
- },
- "zellige": {
-  "source": "ambientcg",
-  "id": "Tiles136A",
-  "kind": "texture",
-  "res": "2K",
-  "scale_m": 0.6
- }
+  "floor_stone": {
+    "source": "ambientcg",
+    "id": "Tiles078",
+    "kind": "texture",
+    "res": "4K",
+    "scale_m": 1.2
+  },
+  "floor_wood": {
+    "source": "polyhaven",
+    "id": "laminate_floor_02",
+    "kind": "texture",
+    "res": "4k",
+    "scale_m": 2.0
+  },
+  "wall_plaster": {
+    "source": "polyhaven",
+    "id": "beige_wall_001",
+    "kind": "texture",
+    "res": "4k",
+    "scale_m": 2.5
+  },
+  "bath_wall": {
+    "source": "ambientcg",
+    "id": "Travertine009",
+    "kind": "texture",
+    "res": "4K",
+    "scale_m": 1.2
+  },
+  "counter": {
+    "source": "ambientcg",
+    "id": "Marble012",
+    "kind": "texture",
+    "res": "2K",
+    "scale_m": 1.6
+  },
+  "wood_oak": {
+    "source": "polyhaven",
+    "id": "oak_veneer_01",
+    "kind": "texture",
+    "res": "4k",
+    "scale_m": 1.0
+  },
+  "linen": {
+    "source": "polyhaven",
+    "id": "rough_linen",
+    "kind": "texture",
+    "res": "2k",
+    "scale_m": 0.5
+  },
+  "leather": {
+    "source": "polyhaven",
+    "id": "brown_leather",
+    "kind": "texture",
+    "res": "2k",
+    "scale_m": 0.6
+  },
+  "sky": {
+    "source": "polyhaven",
+    "id": "belfast_sunset_puresky",
+    "kind": "hdri",
+    "res": "4k"
+  },
+  "plant": {
+    "source": "polyhaven",
+    "id": "potted_plant_02",
+    "kind": "model",
+    "res": "2k"
+  },
+  "pendant": {
+    "source": "polyhaven",
+    "id": "modern_ceiling_lamp_01",
+    "kind": "model",
+    "res": "2k"
+  },
+  "armchair": {
+    "source": "polyhaven",
+    "id": "modern_arm_chair_01",
+    "kind": "model",
+    "res": "2k"
+  },
+  "walnut": {
+    "source": "polyhaven",
+    "id": "walnut_veneer",
+    "kind": "texture",
+    "res": "2k",
+    "scale_m": 1.2
+  },
+  "stone_dark": {
+    "source": "ambientcg",
+    "id": "Marble023",
+    "kind": "texture",
+    "res": "2K",
+    "scale_m": 2.4
+  },
+  "stone_beige": {
+    "source": "ambientcg",
+    "id": "Marble024",
+    "kind": "texture",
+    "res": "2K",
+    "scale_m": 1.2
+  },
+  "stone_light": {
+    "source": "ambientcg",
+    "id": "Marble012",
+    "kind": "texture",
+    "res": "2K",
+    "scale_m": 1.2
+  },
+  "zellige": {
+    "source": "ambientcg",
+    "id": "Tiles136A",
+    "kind": "texture",
+    "res": "2K",
+    "scale_m": 0.6
+  },
+  "counter_gold": {
+    "source": "ambientcg",
+    "id": "Onyx004",
+    "kind": "texture",
+    "res": "2K",
+    "scale_m": 1.6
+  }
 }

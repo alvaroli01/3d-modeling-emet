@@ -43,6 +43,19 @@ class BuildTourTest(unittest.TestCase):
         self.assertEqual(bottom, [0, 2.4])
         self.assertEqual(len(tour["blockers"]), 5)
 
+    def test_build_tour_subset_drops_links_to_missing_spots(self):
+        tour = build_tour(load_plan(MINI), ids=["s01"])
+        self.assertEqual([n["id"] for n in tour["nodes"]], ["s01"])
+        self.assertEqual(tour["nodes"][0]["links"], [])
+        self.assertEqual(tour["start"], "s01")
+
+    def test_spot_yaw_degrees_become_node_yaw_radians(self):
+        plan = load_plan(MINI)
+        plan["spots"][0]["yaw"] = 90
+        nodes = {n["id"]: n for n in build_tour(plan)["nodes"]}
+        self.assertAlmostEqual(nodes["s01"]["yaw"], math.pi / 2)
+        self.assertEqual(nodes["s02"]["yaw"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

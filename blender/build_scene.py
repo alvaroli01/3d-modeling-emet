@@ -16,7 +16,7 @@ from mathutils import Vector  # noqa: E402
 
 from blender import furniture, materials as mt  # noqa: E402
 from blender.mesh import box, prism  # noqa: E402
-from plan.geometry import offset_polygon, piece_box, wall_pieces  # noqa: E402
+from plan.geometry import joint_ext, offset_polygon, piece_box, wall_pieces  # noqa: E402
 from plan.validate import load_plan, point_in_polygon, validate  # noqa: E402
 
 SUN_FROM = Vector((-0.55, -0.8, 0)).normalized()  # golden-hour sun from the south-west, through the façade windows
@@ -43,11 +43,13 @@ def make_materials(assets):
         "ceiling": mt.pbr("ceiling", a("wall_plaster"), s("wall_plaster"), tint=(0.98, 0.96, 0.92), normal_strength=0.3, desaturate=True),
         "travertine": mt.pbr("travertine", a("bath_wall"), s("bath_wall"), rough_mul=0.8),
         "marble": mt.pbr("marble", a("counter"), s("counter"), tint=(1.0, 0.98, 0.95), rough_mul=0.35, desaturate=True),
+        "marble_gold": mt.pbr("marble_gold", a("counter_gold"), s("counter_gold"), tint=(1.08, 1.05, 1.0), rough_mul=0.3),  # client kitchen: warm white, gold veins
         "oak": mt.pbr("oak", a("wood_oak"), s("wood_oak"), rough_mul=0.9),
+        "white_oak": mt.pbr("white_oak", a("wood_oak"), s("wood_oak"), tint=(1.6, 1.55, 1.45), rough_mul=0.9, desaturate=True, wash=0.6),  # client: white wood closets
         "linen": mt.pbr("linen", a("linen"), s("linen"), tint=(0.82, 0.76, 0.66), desaturate=True),
         "linen_dark": mt.pbr("linen_dark", a("linen"), s("linen"), tint=(0.38, 0.4, 0.33), desaturate=True),
         "white_linen": mt.pbr("white_linen", a("linen"), s("linen"), tint=(1.0, 0.98, 0.94), desaturate=True),
-        "rug": mt.pbr("rug", a("linen"), 0.25, tint=(0.7, 0.62, 0.5), normal_strength=2.0, desaturate=True),
+        "rug": mt.pbr("rug", a("linen"), 0.25, tint=(0.55, 0.45, 0.32), normal_strength=2.0, desaturate=True),  # jute, like the client photos
         "leather": mt.pbr("leather", a("leather"), s("leather")),
         # finishes matched to the client's reference photos (kitchen, main bath, bath 2)
         "stone_dark": mt.pbr("stone_dark", a("stone_dark"), s("stone_dark"), tint=(0.5, 0.5, 0.5), rough_mul=0.8, desaturate=True),
@@ -58,9 +60,11 @@ def make_materials(assets):
         "black_stone": mt.paint("black_stone", (0.02, 0.02, 0.022), rough=0.2, coat=0.6),
         "charcoal": mt.paint("charcoal", (0.07, 0.07, 0.075), rough=0.5),
         "cream": mt.paint("cream", (0.8, 0.77, 0.72), rough=0.45),
-        "walnut": mt.pbr("walnut", a("walnut"), s("walnut"), tint=(0.3, 0.19, 0.13), rough_mul=0.7),
+        "walnut": mt.pbr("walnut", a("walnut"), s("walnut"), tint=(0.19, 0.12, 0.085), rough_mul=0.7),
         "frosted": mt.glass("frosted", rough=0.35),
         "led": mt.emission("led", (1.0, 0.78, 0.5), 6.0),
+        "led_white": mt.emission("led_white", (1.0, 0.95, 0.88), 8.0),  # client dining ribbon lamp
+        "opal": mt.emission("opal", (1.0, 0.94, 0.86), 2.5),  # client kitchen globe lamps
         "black": mt.paint("black", (0.015, 0.015, 0.015), rough=0.5),
         "black_glass": mt.paint("black_glass", (0.01, 0.01, 0.012), rough=0.05, coat=1.0),
         "ceramic": mt.paint("ceramic", (0.92, 0.92, 0.9), rough=0.08, coat=1.0),
@@ -69,7 +73,7 @@ def make_materials(assets):
         "mirror": mt.metal("mirror", (0.95, 0.95, 0.95), rough=0.02),
         "frame": mt.metal("frame", (0.03, 0.03, 0.03), rough=0.4),
         "glass": mt.glass("glass"),
-        "door": mt.paint("door", (0.05, 0.05, 0.05), rough=0.4),  # dark doors as in the client photos
+        "door": mt.paint("door", (0.85, 0.85, 0.83), rough=0.35),  # client: white lacquered interior doors
     }
 
 
@@ -108,7 +112,7 @@ def build_shell(plan, M, C):
                 bath_mats.append(m)
             baths.append((r["polygon"], 1 + bath_mats.index(m)))
     for w in plan["walls"]:
-        for i, piece in enumerate(wall_pieces(w, plan["openings"], ceiling)):
+        for i, piece in enumerate(wall_pieces(w, plan["openings"], ceiling, joint_ext(w, plan["walls"]))):
             b = piece_box(w, piece)
             ob = box(f"wall_{w['id']}_{i}", b["center"], b["size"], b["rot_z"], M["plaster"], C["Walls"], bevel=0.003)
             for m in bath_mats:
@@ -141,28 +145,33 @@ def build_openings(plan, M, C):
         z0, z1 = o["sill"], o["head"]
         if o["type"] in ("window", "balcony_door"):
             fw, fd = 0.05, 0.07
+            fm = M[o.get("frame", "frame")]  # black by default; "door" = white (client: vestidor window)
             for name, (dx, dz, sx, sz) in {
                 "l": (-o["width"] / 2 + fw / 2, (z0 + z1) / 2, fw, z1 - z0),
                 "r": (o["width"] / 2 - fw / 2, (z0 + z1) / 2, fw, z1 - z0),
                 "b": (0, z0 + fw / 2, o["width"], fw),
                 "t": (0, z1 - fw / 2, o["width"], fw),
             }.items():
-                box(f"{o['id']}_frame_{name}", (cx + ux * dx, cy + uy * dx, dz), (sx, fd, sz), rot, M["frame"], C["Openings"], 0.002)
+                box(f"{o['id']}_frame_{name}", (cx + ux * dx, cy + uy * dx, dz), (sx, fd, sz), rot, fm, C["Openings"], 0.002)
             if o["width"] > 1.0:
-                box(f"{o['id']}_mullion", (cx, cy, (z0 + z1) / 2), (0.04, fd, z1 - z0), rot, M["frame"], C["Openings"], 0.002)
+                box(f"{o['id']}_mullion", (cx, cy, (z0 + z1) / 2), (0.04, fd, z1 - z0), rot, fm, C["Openings"], 0.002)
             box(f"{o['id']}_glass", (cx, cy, (z0 + z1) / 2), (o["width"] - 0.02, 0.012, z1 - z0 - 0.02), rot, M["glass"], C["Openings"])
             if o["sill"] > 0:
                 box(f"{o['id']}_sill", (cx, cy, z0 - 0.015), (o["width"] + 0.06, w["thickness"] + 0.04, 0.03), rot, M["marble"], C["Openings"], 0.003)
         else:
             # interior doors stand open at 90 degrees so the tour can see through; the entry door is shut
-            nx, ny = -uy, ux
-            hx, hy = w["a"][0] + ux * (o["offset"] + 0.02), w["a"][1] + uy * (o["offset"] + 0.02)
+            # "hinge": "b" puts the hinge at the opening's end nearer wall point b; "swing": -1 opens to the other side
+            sw = o.get("swing", 1)
+            nx, ny = -uy * sw, ux * sw
+            # hinge 6 cm inside the opening so the open leaf stands proud of the side wall instead of sinking into it
+            ho = o["offset"] + (o["width"] - 0.06 if o.get("hinge") == "b" else 0.06)
+            hx, hy = w["a"][0] + ux * ho, w["a"][1] + uy * ho
             leaf = o["width"] - 0.04
-            for dx in (-o["width"] / 2 - 0.03, o["width"] / 2 + 0.03):  # black frame (jambs and head) as in the photos
-                box(f"{o['id']}_jamb{dx > 0:d}", (cx + ux * dx, cy + uy * dx, z1 / 2), (0.06, w["thickness"] + 0.03, z1), rot, M["black"], C["Openings"], 0.002)
-            box(o["id"] + "_head", (cx, cy, z1 + 0.03), (o["width"] + 0.12, w["thickness"] + 0.03, 0.06), rot, M["black"], C["Openings"], 0.002)
+            for dx in (-o["width"] / 2 - 0.03, o["width"] / 2 + 0.03):  # white frame (jambs and head) matching the door
+                box(f"{o['id']}_jamb{dx > 0:d}", (cx + ux * dx, cy + uy * dx, z1 / 2), (0.06, w["thickness"] + 0.03, z1), rot, M["door"], C["Openings"], 0.002)
+            box(o["id"] + "_head", (cx, cy, z1 + 0.03), (o["width"] + 0.12, w["thickness"] + 0.03, 0.06), rot, M["door"], C["Openings"], 0.002)
             if o["id"] == "door_entry":
-                box(o["id"] + "_leaf", (cx, cy, z1 / 2), (leaf, 0.045, z1 - 0.01), rot, M["oak"], C["Openings"], 0.002)
+                box(o["id"] + "_leaf", (cx, cy, z1 / 2), (leaf, 0.045, z1 - 0.01), rot, M["walnut"], C["Openings"], 0.002)  # entry door matches the walnut kitchen
             else:
                 box(o["id"] + "_leaf", (hx + nx * leaf / 2, hy + ny * leaf / 2, z1 / 2), (leaf, 0.04, z1 - 0.01),
                     rot + math.pi / 2, M["door"], C["Openings"], 0.002)

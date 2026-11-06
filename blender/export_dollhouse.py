@@ -39,5 +39,6 @@ out = os.path.abspath(a.out)
 os.makedirs(os.path.dirname(out), exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_image_format="JPEG",
                           export_apply=True, export_lights=False, export_cameras=False, use_visible=False,
-                          export_morph=False, export_animations=False)
+                          export_morph=False, export_animations=False,
+                          export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6)  # web: ~5x smaller
 print(f"DOLLHOUSE {out} {os.path.getsize(out) / 1e6:.1f} MB")

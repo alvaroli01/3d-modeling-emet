@@ -36,7 +36,7 @@ def _new(name):
     return mat, nt, bsdf
 
 
-def pbr(name, asset_dir, scale_m, tint=None, rough_mul=1.0, normal_strength=1.0, rotate_uv=0.0, desaturate=False):
+def pbr(name, asset_dir, scale_m, tint=None, rough_mul=1.0, normal_strength=1.0, rotate_uv=0.0, desaturate=False, wash=0.0):
     """Principled BSDF fed by the asset's colour, normal, roughness and AO maps at real-world scale."""
     if not os.path.isdir(asset_dir):
         raise FileNotFoundError(f"{name}: missing {asset_dir} (run tools/fetch_assets.py)")
@@ -79,6 +79,13 @@ def pbr(name, asset_dir, scale_m, tint=None, rough_mul=1.0, normal_strength=1.0,
         t.inputs["B"].default_value = (*tint, 1)
         nt.links.new(col_out, t.inputs["A"])
         col_out = t.outputs["Result"]
+    if wash:  # whitewash: blend toward white so the grain stays but softly (white-wood closets)
+        w = nt.nodes.new("ShaderNodeMix")
+        w.data_type = "RGBA"
+        w.inputs["Factor"].default_value = wash
+        w.inputs["B"].default_value = (0.92, 0.91, 0.88, 1)
+        nt.links.new(col_out, w.inputs["A"])
+        col_out = w.outputs["Result"]
     nt.links.new(col_out, bsdf.inputs["Base Color"])
 
     rough = image("rough", False)

@@ -4,6 +4,7 @@ import { VirtualTourPlugin } from "@photo-sphere-viewer/virtual-tour-plugin";
 import { MarkersPlugin } from "@photo-sphere-viewer/markers-plugin";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
@@ -17,12 +18,18 @@ const roomLabel = document.getElementById("room");
 const gl = document.createElement("canvas").getContext("webgl");
 const small = !gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096;
 
+// embedded in the website hero: no header, and the page keeps scrolling (zoom needs ctrl/cmd + wheel)
+const embed = new URLSearchParams(location.search).has("embed");
+document.body.classList.toggle("embed", embed);
+
 // ---- walk ----
 const viewer = new Viewer({
+  mousewheelCtrlKey: embed,
   container: "walk",
   navbar: false, // our own mode buttons sit bottom-left; zoom stays on scroll/pinch
   defaultZoomLvl: 0,
-  maxFov: 110, // wider default view so rooms read roomier; geometry stays at real size
+  defaultYaw: byId[tour.start].yaw,
+  maxFov: 90, // wide enough to read the room, narrow enough to avoid fish-eye edges
   touchmoveTwoFingers: false,
   plugins: [
     MarkersPlugin,
@@ -42,6 +49,8 @@ const viewer = new Viewer({
     }],
   ],
 });
+// tell the website the first room is on screen, so it can swap its poster for the live tour
+if (embed) viewer.addEventListener("ready", () => parent.postMessage("tour-ready", "*"), { once: true });
 const vt = viewer.getPlugin(VirtualTourPlugin);
 const markers = viewer.getPlugin(MarkersPlugin);
 const EYE = 1.6;
@@ -159,7 +168,8 @@ function initDoll() {
     pins.add(pin);
   }
   scene.add(pins);
-  new GLTFLoader().load("media/dollhouse.glb", (g) => scene.add(g.scene));
+  const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/libs/draco/gltf/");
+  new GLTFLoader().setDRACOLoader(draco).load("media/dollhouse.glb", (g) => scene.add(g.scene));
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   canvas.addEventListener("dblclick", (e) => {
     const r = canvas.getBoundingClientRect();
@@ -192,6 +202,19 @@ function setMode(mode) {
 function goTo(id) {
   setMode("walk");
   current = byId[id];
-  vt.setCurrentNode(id);
+  vt.setCurrentNode(id, { rotateTo: { yaw: byId[id].yaw, pitch: 0 }, rotation: true });
 }
 document.querySelectorAll(".tools button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+// one tap per room: the tour has only the main rooms, so not every room can be walked to
+const roomNav = document.getElementById("rooms");
+for (const n of tour.nodes) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = n.name;
+  b.dataset.id = n.id;
+  b.addEventListener("click", () => goTo(n.id));
+  roomNav.append(b);
+}
+vt.addEventListener("node-changed", ({ node }) =>
+  roomNav.querySelectorAll("button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.id === node.id))));

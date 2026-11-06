@@ -48,3 +48,13 @@ main, .view { position: fixed; inset: 0; }
 .dot:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 
 @media (max-width: 600px) { .hint { display: none; } }
+.embed .bar { display: none; }
+.rooms { position: fixed; z-index: 20; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; gap: 6px;
+  overflow-x: auto; scrollbar-width: none; }
+.rooms::-webkit-scrollbar { display: none; }
+.rooms button { flex: none; border: 0; border-radius: 999px; padding: 8px 14px; font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  background: rgba(255, 255, 255, 0.85); color: #1d1d1f; cursor: pointer; }
+.rooms button[aria-current="true"] { background: #1d1d1f; color: #fff; }
+.rooms button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body:not(.embed) .rooms { top: 52px; }
+@media (max-width: 600px) { .embed .room { display: none; } }

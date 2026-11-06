@@ -6,6 +6,7 @@ Item frame: local x along size[0] (w), local y along size[1] (d), z up; at rot 0
 import math
 import os
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -46,7 +47,10 @@ def wardrobe(f):
     dw = w / doors
     for i in range(doors):
         x = -w / 2 + dw * (i + 0.5)
-        f.part((x, -d / 2 + 0.01, h / 2 + 0.01), (dw - 0.004, 0.02, h - 0.02), finish, 0.002)
+        gap = 0.008 if f.it.get("handleless") else 0.004
+        f.part((x, -d / 2 + 0.01, h / 2 + 0.01), (dw - gap, 0.02, h - 0.02), finish, 0.002)
+        if f.it.get("handleless"):  # modern push-to-open: no pulls, just the shadow gaps
+            continue
         side = 1 if i % 2 == 0 else -1  # pulls meet in the middle of each pair of doors
         f.part((x + side * (dw / 2 - 0.04), -d / 2 - 0.012, 1.05), (0.012, 0.02, 0.35), "brass", 0.003)
     f.part((0, 0, h + (CEILING - h) / 2), (w, d, CEILING - h), f.it.get("finish", "plaster"), 0.0)  # filler up to the ceiling
@@ -80,7 +84,7 @@ def kitchen_run(f):
         else:
             shaker(f, x, -d / 2 + 0.02, 0.1, 0.48, uw)
             shaker(f, x, -d / 2 + 0.02, 0.48, 0.87, uw)
-    f.part((0, -0.01, 0.89), (w + 0.01, d + 0.03, 0.04), "marble", 0.004)
+    f.part((0, -0.01, 0.89), (w + 0.01, d + 0.03, 0.04), "marble_gold", 0.004)
     f.part((w / 2 - uw / 2, -0.02, 0.912), (0.58, 0.5, 0.006), "black_glass", 0.002)  # induction hob
     z0 = 1.5  # wall cabinets
     f.part((0, d / 2 - 0.17, (z0 + CEILING) / 2), (w, 0.34, CEILING - z0), "walnut", 0.002)
@@ -100,9 +104,9 @@ def island(f):
         f.it_rot, f.rot = f.rot, f.rot + math.pi
         shaker(f, -x, -(yb + body / 2), 0.1, 0.87, (w - 0.08) / 3)
         f.rot = f.it_rot
-    f.part((0, 0, 0.9), (w, d, 0.04), "marble", 0.004)
+    f.part((0, 0, 0.9), (w, d, 0.04), "marble_gold", 0.004)
     for x in (-w / 2 + 0.02, w / 2 - 0.02):  # marble waterfall ends
-        f.part((x, 0, 0.45), (0.04, d, 0.86), "marble", 0.004)
+        f.part((x, 0, 0.45), (0.04, d, 0.86), "marble_gold", 0.004)
     sy = d / 2 - 0.3  # black undermount sink and brass gooseneck tap on the kitchen side, as in the photo
     f.part((0.2, sy, 0.922), (0.55, 0.4, 0.004), "black_glass", 0.002)
     f.cyl((0.2, d / 2 - 0.06, 1.08), 0.014, 0.32, "brass")
@@ -192,6 +196,21 @@ def shower(f):
     w, d = f.w, f.d
     f.part((0, 0, 0.02), (w, d, 0.04), "ceramic", 0.005)
     tap = f.it.get("tap", "brass")
+    if f.it.get("enclosure") == "sliding":  # fully closed: fixed side panel + two sliding front panels on a top rail
+        side, front = f.it.get("side", 1), f.it.get("front", 1)  # which local x / y side of the tray is open to the room
+        yf, xs = front * (d / 2 - 0.01), side * (w / 2 - 0.01)
+        pw = w / 2 + 0.03
+        for x, dy in ((-w / 4 + 0.015, 0.0), (w / 4 - 0.015, front * 0.03)):
+            f.part((x, yf + dy, 1.04), (pw, 0.01, 1.98), "glass", 0.002)
+        f.part((0, yf + front * 0.015, 2.04), (w, 0.04, 0.03), "frame", 0.002)  # top rail
+        f.part((0, yf + front * 0.015, 0.06), (w, 0.04, 0.02), "frame", 0.002)  # bottom guide
+        f.part((0.03, yf + front * 0.05, 1.05), (0.02, 0.02, 0.45), "frame", 0.002)  # pull on the sliding panel
+        f.part((xs, 0, 1.04), (0.01, d, 1.98), "glass", 0.002)
+        f.part((xs, 0, 2.04), (0.03, d, 0.03), "frame", 0.002)
+        f.part((xs, yf, 1.04), (0.03, 0.03, 1.98), "frame", 0.002)  # corner post
+        f.part((0.2 - w / 2 + 0.1, -front * (d / 2 - 0.15), 2.15), (0.25, 0.25, 0.01), tap, 0.002)
+        f.cyl((0, -front * (d / 2 - 0.03), 1.1), 0.03, 0.08, tap)
+        return
     gw = w - 0.25
     f.part((-0.12, -d / 2 + 0.01, 1.04), (gw, 0.01, 1.98), "glass", 0.002)
     for x in (-0.12 - gw / 2, -0.12 + gw / 2):  # thin black profiles like the client photos
@@ -213,6 +232,75 @@ def pendant_glass(f):
     light.energy, light.color, light.shadow_soft_size = 30, (1.0, 0.72, 0.45), 0.03
     ob = bpy.data.objects.new(f.it["id"] + "_bulb", light)
     ob.location = (*f.it["pos"], z0 + h * 0.45)
+    f.coll.objects.link(ob)
+
+
+def pendant_globe(f):
+    """White opal globe on a thin black rod with a black canopy (client kitchen lamps photo)."""
+    r = f.w / 2
+    z = 1.8  # globe centre, ~0.9 m above the island top
+    f.n += 1
+    mesh = bpy.data.meshes.new(f"{f.it['id']}_{f.n}")
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=r)
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    mesh.materials.append(f.M["opal"])
+    ob = bpy.data.objects.new(mesh.name, mesh)
+    ob.location = (*f.it["pos"], z)
+    f.coll.objects.link(ob)
+    f.cyl((0, 0, (z + r + CEILING) / 2), 0.005, CEILING - z - r, "black")
+    f.cyl((0, 0, CEILING - 0.015), 0.045, 0.03, "black")
+    light = bpy.data.lights.new(f.it["id"] + "_bulb", "POINT")
+    light.energy, light.color, light.shadow_soft_size = 25, (1.0, 0.85, 0.7), r * 0.6
+    lo = bpy.data.objects.new(f.it["id"] + "_bulb", light)
+    lo.location = (*f.it["pos"], z)
+    f.coll.objects.link(lo)
+
+
+def pendant_ribbon(f):
+    """Sculptural LED ribbon in a figure-eight, hung level and centred on thin cables (client dining lamp photo).
+    size[0] is the overall length, laid along the item's local x."""
+    a, z = f.w / 2, 1.8  # ~1.05 m above the table top
+    pts = []
+    for k in range(120):
+        t = 2 * math.pi * k / 120
+        s = 1 + math.sin(t) ** 2
+        pts.append((a * math.cos(t) / s, a * math.sin(t) * math.cos(t) / s * 1.6, 0.05 * math.sin(t)))
+    cu = bpy.data.curves.new(f.it["id"], "CURVE")
+    cu.dimensions, cu.extrude, cu.bevel_depth = "3D", 0.022, 0.004  # flat ribbon, ~4.5 cm tall
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for p, (x, y, zz) in zip(sp.points, pts):
+        p.co = (x, y, zz, 1)
+    sp.use_cyclic_u = True
+    cu.materials.append(f.M["led_white"])
+    ob = bpy.data.objects.new(f.it["id"], cu)
+    ob.location, ob.rotation_euler = (*f.it["pos"], z), (0, 0, f.rot)
+    f.coll.objects.link(ob)
+    for lx in (-a * 0.7, 0.0, a * 0.7):  # three thin cables to the ceiling
+        f.cyl((lx, 0, (z + CEILING) / 2), 0.0012, CEILING - z, "steel")
+    f.cyl((0, 0, CEILING - 0.01), 0.06, 0.02, "steel")
+
+
+def nightstand(f):
+    """Bedside table with two drawers and a small lamp with a warm linen shade (agency bedroom example)."""
+    w, d, h = f.w, f.d, f.h
+    finish = f.it.get("finish", "oak")
+    f.part((0, 0, h / 2 + 0.05), (w, d, h - 0.1), finish, 0.006)
+    for zc in (h * 0.4, h * 0.75):  # drawer reveals
+        f.part((0, -d / 2 - 0.001, zc), (w - 0.06, 0.004, 0.006), "black", 0.0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            f.cyl((sx * (w / 2 - 0.04), sy * (d / 2 - 0.04), 0.025), 0.015, 0.05, finish)
+    f.cyl((0, 0.03, h + 0.12), 0.06, 0.24, "ceramic", r_top=0.035)
+    f.cyl((0, 0.03, h + 0.33), 0.11, 0.18, "cream", r_top=0.085)
+    light = bpy.data.lights.new(f.it["id"] + "_bulb", "POINT")
+    light.energy, light.color, light.shadow_soft_size = 15, (1.0, 0.75, 0.5), 0.05
+    ob = bpy.data.objects.new(f.it["id"] + "_bulb", light)
+    ob.location = (*f.at(0, 0.03), h + 0.33)
     f.coll.objects.link(ob)
 
 
@@ -242,9 +330,10 @@ def desk(f):
 
 
 def shoe_rack(f):
-    f.part((0, 0, f.h / 2), (f.w, f.d, f.h), "oak", 0.004)
+    finish = f.it.get("finish", "oak")
+    f.part((0, 0, f.h / 2), (f.w, f.d, f.h), finish, 0.004)
     for i in range(int(f.w / 0.05)):
-        f.part((-f.w / 2 + 0.025 + i * 0.05, -f.d / 2 - 0.006, f.h / 2), (0.03, 0.012, f.h - 0.06), "oak", 0.002)
+        f.part((-f.w / 2 + 0.025 + i * 0.05, -f.d / 2 - 0.006, f.h / 2), (0.03, 0.012, f.h - 0.06), finish, 0.002)
 
 
 def sofa(f):
@@ -274,10 +363,11 @@ def rug(f):
 
 def dining_table(f):
     w, d, h = f.w, f.d, f.h
-    f.part((0, 0, h - 0.02), (w, d, 0.04), "oak", 0.005)
+    finish = f.it.get("finish", "oak")
+    f.part((0, 0, h - 0.02), (w, d, 0.04), finish, 0.005)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            f.part((sx * (w / 2 - 0.12), sy * (d / 2 - 0.1), (h - 0.04) / 2), (0.07, 0.07, h - 0.04), "oak", 0.004)
+            f.part((sx * (w / 2 - 0.12), sy * (d / 2 - 0.1), (h - 0.04) / 2), (0.07, 0.07, h - 0.04), finish, 0.004)
 
 
 def dining_chair(f):
@@ -354,6 +444,24 @@ def _bounds(objs):
             Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts))))
 
 
+def recolor(objs, colours):
+    """item["recolor"] = {"material name part": [r, g, b], ...}: flat base colour on a copy of each matching material
+    (bump/normal maps stay), so the model matches the client's finishes without touching other items."""
+    for o in objs:
+        for slot in getattr(o, "material_slots", []):
+            m = slot.material
+            key = m and next((k for k in colours if k.lower() in m.name.lower()), None)
+            if not key or not m.use_nodes:
+                continue
+            m = slot.material = m.copy()
+            bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bsdf is None:
+                continue
+            for link in list(bsdf.inputs["Base Color"].links):
+                m.node_tree.links.remove(link)
+            bsdf.inputs["Base Color"].default_value = (*colours[key], 1)
+
+
 def import_bk(item, path, coll):
     """Append a BlenderKit model at its real-world size, rotate it to the item, and set it on the floor
     (or at item["z"], for decor on a table or counter). Shrinks it only if it is >10% bigger than the slot."""
@@ -381,6 +489,8 @@ def import_bk(item, path, coll):
         o.matrix_world = (Matrix.Translation(Vector((*item["pos"], item.get("z", 0.0))))
                           @ Matrix.Rotation(rot, 4, "Z") @ shape @ Matrix.Scale(scale, 4) @ flip
                           @ Matrix.Translation(-centre) @ o.matrix_world)
+    if item.get("recolor"):
+        recolor(objs, item["recolor"])
     if item["asset"] == "bk:pendant":
         bpy.context.view_layer.update()
         lo, hi = _bounds(objs)
@@ -395,7 +505,7 @@ def import_bk(item, path, coll):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_")
-            and name not in ("box", "cylinder", "import_model", "import_bk", "shaker", "Item", "Vector", "Matrix")}
+            and name not in ("box", "cylinder", "import_model", "import_bk", "recolor", "shaker", "Item", "Vector", "Matrix")}
 
 
 def place(item, mats, coll, assets, root):

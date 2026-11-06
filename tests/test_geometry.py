@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from plan.geometry import offset_polygon, piece_box, wall_pieces
+from plan.geometry import joint_ext, offset_polygon, piece_box, wall_pieces
 
 WALL = {"id": "w", "a": [0, 0], "b": [4, 0], "thickness": 0.1}
 
@@ -56,3 +56,17 @@ class OffsetPolygonTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class JointExtTest(unittest.TestCase):
+    def test_l_corner_closes_and_free_end_stays(self):
+        a = {"id": "a", "a": [0, 0], "b": [4, 0], "thickness": 0.2}
+        b = {"id": "b", "a": [4, 0], "b": [4, 3], "thickness": 0.1}
+        self.assertEqual(joint_ext(a, [a, b]), (0.0, 0.05))  # free start, reaches half of b at the corner
+        self.assertEqual(joint_ext(b, [a, b]), (0.1, 0.0))
+        self.assertEqual(spans(wall_pieces(a, [], 2.6, (0.0, 0.05))), [(0, 4.05, 0, 2.6)])
+
+    def test_t_junction(self):
+        main = {"id": "m", "a": [0, 0], "b": [4, 0], "thickness": 0.25}
+        stub = {"id": "s", "a": [2, 0], "b": [2, 2], "thickness": 0.1}
+        self.assertEqual(joint_ext(stub, [main, stub]), (0.125, 0.0))
