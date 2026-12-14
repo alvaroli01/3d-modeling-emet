@@ -31,7 +31,7 @@ class Item:
         """Box at local centre lc [x, y, z] with size ls [x, y, z]."""
         self.n += 1
         x, y = self.at(lc[0], lc[1])
-        return box(f"{self.it['id']}_{self.n}", (x, y, lc[2]), ls, self.rot, self.M[mat], self.coll, bevel)
+        return box(f"{self.it['id']}_{self.n}", (x, y, lc[2] + self.it.get("z0", 0)), ls, self.rot, self.M[mat], self.coll, bevel)
 
     def cyl(self, lc, r, height, mat, r_top=None):
         self.n += 1
@@ -60,7 +60,7 @@ def shaker(f, x, y_front, z0, z1, width, pull="bar"):
     """Flat walnut slab door on a cabinet face at local y_front, brass pull (client reference photo)."""
     h = z1 - z0
     zc = (z0 + z1) / 2
-    f.part((x, y_front - 0.009, zc), (width - 0.004, 0.018, h - 0.004), "walnut", 0.002)
+    f.part((x, y_front - 0.009, zc), (width - 0.004, 0.018, h - 0.004), f.it.get("finish", "walnut"), 0.002)
     if pull == "bar":  # pull=None: plain slab
         f.part((x, y_front - 0.04, z1 - 0.07), (min(0.3, width * 0.5), 0.014, 0.012), "brass", 0.004)
     elif pull == "knob":
@@ -72,7 +72,8 @@ def kitchen_run(f):
     hob, walnut wall cabinets up to the ceiling (splashback tiles come from a cladding item on the wall)."""
     w, d = f.w, f.d
     f.part((0, 0.03, 0.05), (w, d - 0.08, 0.1), "black", 0.0)  # recessed plinth
-    f.part((0, 0.01, 0.49), (w, d - 0.04, 0.78), "walnut", 0.002)  # carcass
+    fin, top = f.it.get("finish", "walnut"), f.it.get("top", "marble_gold")
+    f.part((0, 0.01, 0.49), (w, d - 0.04, 0.78), fin, 0.002)  # carcass
     n = int(round(w / 0.6))
     uw = w / n
     for k in range(n):
@@ -84,13 +85,13 @@ def kitchen_run(f):
         else:
             shaker(f, x, -d / 2 + 0.02, 0.1, 0.48, uw)
             shaker(f, x, -d / 2 + 0.02, 0.48, 0.87, uw)
-    f.part((0, -0.01, 0.89), (w + 0.01, d + 0.03, 0.04), "marble_gold", 0.004)
+    f.part((0, -0.01, 0.89), (w + 0.01, d + 0.03, 0.04), top, 0.004)
     f.part((w / 2 - uw / 2, -0.02, 0.912), (0.58, 0.5, 0.006), "black_glass", 0.002)  # induction hob
     z0 = 1.5  # wall cabinets
-    f.part((0, d / 2 - 0.17, (z0 + CEILING) / 2), (w, 0.34, CEILING - z0), "walnut", 0.002)
+    f.part((0, d / 2 - 0.17, (z0 + CEILING) / 2), (w, 0.34, CEILING - z0), fin, 0.002)
     for k in range(n):
         x = -w / 2 + uw * (k + 0.5)
-        f.part((x, d / 2 - 0.35, (z0 + CEILING) / 2), (uw - 0.006, 0.02, CEILING - z0 - 0.006), "walnut", 0.002)
+        f.part((x, d / 2 - 0.35, (z0 + CEILING) / 2), (uw - 0.006, 0.02, CEILING - z0 - 0.006), fin, 0.002)
 
 
 def island(f):
@@ -118,7 +119,7 @@ def tall_unit(f):
     """Walnut column units to the ceiling as in the client kitchen photo: a full-height door per ~0.6 m, every second
     one split like a fridge column, long vertical brass bars meeting at the middle of each pair."""
     w, d, h = f.w, f.d, f.h
-    f.part((0, 0.01, CEILING / 2), (w, d - 0.02, CEILING), "walnut", 0.003)
+    f.part((0, 0.01, CEILING / 2), (w, d - 0.02, CEILING), f.it.get("finish", "walnut"), 0.003)
     n = max(1, round(w / 0.6))
     uw = w / n
     for k in range(n):
@@ -129,7 +130,7 @@ def tall_unit(f):
             shaker(f, x, -d / 2 + 0.02, z0, z1, uw, pull=None)
             bar = min(0.6, (z1 - z0) * 0.6)
             zc = 1.05 if z0 < 1 else min(z0 + 0.45, (z0 + z1) / 2)
-            f.part((x + side * (uw / 2 - 0.06), -d / 2 - 0.025, zc), (0.016, 0.022, bar), "brass", 0.004)
+            f.part((x + side * (uw / 2 - 0.06), -d / 2 - 0.025, zc), (0.016, 0.022, bar), "steel" if f.it.get("finish") == "steel" else "brass", 0.004)
 
 
 def _disc(f, mat, lx, ly, z, r):
@@ -304,9 +305,46 @@ def nightstand(f):
     f.coll.objects.link(ob)
 
 
+def _loft(f, name, rings, mat, cap_top=True, smooth=2):
+    """Smooth solid from elliptic rings [(z, rx, ry, y_centre), ...] in item-local space, subdivided."""
+    bm = bmesh.new()
+    seg, loops = 32, []
+    for z, rx, ry, yc in rings:
+        loops.append([bm.verts.new((rx * math.cos(2 * math.pi * k / seg), yc + ry * math.sin(2 * math.pi * k / seg), z))
+                      for k in range(seg)])
+    for a, b in zip(loops, loops[1:]):
+        for k in range(seg):
+            bm.faces.new((a[k], a[(k + 1) % seg], b[(k + 1) % seg], b[k]))
+    bm.faces.new(list(reversed(loops[0])))
+    if cap_top:
+        bm.faces.new(loops[-1])
+    mesh = bpy.data.meshes.new(f"{f.it['id']}_{name}")
+    bm.to_mesh(mesh)
+    bm.free()
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    mesh.materials.append(f.M[mat])
+    ob = bpy.data.objects.new(mesh.name, mesh)
+    x, y = f.it["pos"]
+    ob.location, ob.rotation_euler = (x, y, f.it.get("z", 0)), (0, 0, f.rot)
+    f.coll.objects.link(ob)
+    if smooth:
+        ob.modifiers.new("smooth", "SUBSURF").levels = ob.modifiers["smooth"].render_levels = smooth
+    return ob
+
+
 def wc(f):
-    f.part((0, 0.04, 0.32), (f.w, f.d - 0.06, 0.34), "ceramic", 0.09)
-    f.part((0, f.d / 2 + 0.002, 1.0), (0.22, 0.004, 0.15), "brass", 0.002)
+    """One-piece floor toilet: tapered oval bowl, closed seat and lid, rounded cistern, chrome flush button."""
+    back = f.d / 2  # wall side (local +y)
+    yb = back - 0.36  # bowl centre
+    _loft(f, "bowl", [(0.0, 0.11, 0.17, yb + 0.04), (0.12, 0.12, 0.19, yb + 0.03), (0.26, 0.16, 0.24, yb),
+                      (0.37, 0.175, 0.255, yb), (0.39, 0.17, 0.25, yb)], "ceramic")
+    _loft(f, "seat", [(0.39, 0.175, 0.255, yb), (0.415, 0.178, 0.258, yb)], "ceramic", smooth=1)
+    _loft(f, "lid", [(0.415, 0.172, 0.25, yb - 0.005), (0.44, 0.168, 0.245, yb - 0.005), (0.445, 0.15, 0.22, yb - 0.005)],
+          "ceramic", smooth=1)
+    _loft(f, "trap", [(0.0, 0.12, 0.09, back - 0.14), (0.39, 0.15, 0.1, back - 0.13)], "ceramic")
+    f.part((0, back - 0.1, 0.63), (0.37, 0.18, 0.4), "ceramic", 0.04)  # cistern
+    f.cyl((0, back - 0.1, 0.835), 0.025, 0.012, "steel")  # dual flush button
 
 
 bidet = wc
@@ -353,12 +391,12 @@ def sofa(f):
 
 
 def coffee_table(f):
-    f.part((0, 0, f.h - 0.02), (f.w, f.d, 0.04), "marble", 0.006)
-    f.part((0, 0, (f.h - 0.04) / 2), (f.w - 0.3, f.d - 0.25, f.h - 0.04), "oak", 0.004)
+    f.part((0, 0, f.h - 0.02), (f.w, f.d, 0.04), f.it.get("top", "marble"), 0.006)
+    f.part((0, 0, (f.h - 0.04) / 2), (f.w - 0.3, f.d - 0.25, f.h - 0.04), f.it.get("finish", "oak"), 0.004)
 
 
 def rug(f):
-    f.part((0, 0, 0.006), (f.w, f.d, 0.012), "rug", 0.004)
+    f.part((0, 0, 0.006), (f.w, f.d, 0.012), f.it.get("finish", "rug"), 0.004)
 
 
 def dining_table(f):
@@ -502,6 +540,194 @@ def import_bk(item, path, coll):
         ob = bpy.data.objects.new(item["id"] + "_bulb", light)
         ob.location = (*item["pos"], lo.z + drop + 0.12)
         coll.objects.link(ob)
+
+
+def pendant_ring(f):
+    """Gold ring chandelier with a warm LED inner glow on three thin cables (client 2 show flats)."""
+    r, z = f.w / 2, f.it.get("z", CEILING - 0.75)
+    x, y = f.it["pos"]
+    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=0.022, major_segments=96, minor_segments=16, location=(x, y, z))
+    ring = bpy.context.active_object
+    ring.name = f.it["id"] + "_ring"
+    ring.data.materials.append(f.M["gold"])
+    for c in ring.users_collection:
+        c.objects.unlink(ring)
+    f.coll.objects.link(ring)
+    bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_torus_add(major_radius=r - 0.018, minor_radius=0.008, major_segments=96, minor_segments=8, location=(x, y, z - 0.012))
+    glow = bpy.context.active_object
+    glow.name = f.it["id"] + "_led"
+    glow.data.materials.append(f.M["led"])
+    for c in glow.users_collection:
+        c.objects.unlink(glow)
+    f.coll.objects.link(glow)
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        f.cyl((r * math.cos(a), r * math.sin(a), (z + CEILING) / 2), 0.0015, CEILING - z, "steel")
+    f.cyl((0, 0, CEILING - 0.01), 0.06, 0.02, "gold")
+    light = bpy.data.lights.new(f.it["id"] + "_bulb", "POINT")
+    light.energy, light.color, light.shadow_soft_size = 30, (1.0, 0.85, 0.7), r
+    lo = bpy.data.objects.new(f.it["id"] + "_bulb", light)
+    lo.location = (x, y, z - 0.05)
+    f.coll.objects.link(lo)
+
+
+def false_ceiling(f):
+    """Moroccan gypsum false ceiling: a lowered perimeter band with a recessed centre, warm LED cove and downlights."""
+    w, d, band, drop = f.w, f.d, 0.45, 0.2
+    z = CEILING - drop / 2
+    for lx, ly, sx, sy in ((0, d / 2 - band / 2, w, band), (0, -d / 2 + band / 2, w, band),
+                           (w / 2 - band / 2, 0, band, d - 2 * band), (-w / 2 + band / 2, 0, band, d - 2 * band)):
+        f.part((lx, ly, z), (sx, sy, drop), "ceiling", 0.003)
+    e = 0.012  # LED strip hidden behind the inner lip, washing the recessed centre
+    for lx, ly, sx, sy in ((0, d / 2 - band - e, w - 2 * band, e), (0, -d / 2 + band + e, w - 2 * band, e),
+                           (w / 2 - band - e, 0, e, d - 2 * band), (-w / 2 + band + e, 0, e, d - 2 * band)):
+        f.part((lx, ly, CEILING - drop + 0.03), (sx, sy, 0.01), "led", 0.0)
+    nx, ny = max(2, round(w / 1.3)), max(2, round(d / 1.3))
+    spots = [(-w / 2 + band / 2, -d / 2 + (d / ny) * (k + 0.5)) for k in range(ny)] + \
+            [(w / 2 - band / 2, -d / 2 + (d / ny) * (k + 0.5)) for k in range(ny)] + \
+            [(-w / 2 + (w / nx) * (k + 0.5), d / 2 - band / 2) for k in range(nx)] + \
+            [(-w / 2 + (w / nx) * (k + 0.5), -d / 2 + band / 2) for k in range(nx)]
+    for lx, ly in spots:
+        f.cyl((lx, ly, CEILING - drop - 0.002), 0.035, 0.004, "led_white")
+
+
+def headboard(f):
+    """Tall upholstered headboard of vertical channels, full wall width behind the bed (client 2 bedrooms)."""
+    n = max(4, round(f.w / 0.32))
+    pw = f.w / n
+    for k in range(n):
+        f.part((-f.w / 2 + pw * (k + 0.5), 0, f.h / 2 + 0.05), (pw - 0.012, f.d, f.h), f.it.get("finish", "linen"), 0.02)
+
+
+def balcony(f):
+    """Balcony / loggia outside a balcony door: tiled slab, sides = {"front"|"back"|"left"|"right": "glass"|"wall"},
+    optional laundry corner (washing machine + utility sink behind a partition) at the left end."""
+    w, d = f.w, f.d
+    f.part((0, 0, -0.03), (w, d, 0.06), f.it.get("finish", "bath_beige"), 0.004)
+    edges = {"front": ((0, -d / 2), (w, 0.02)), "back": ((0, d / 2), (w, 0.02)),
+             "left": ((-w / 2, 0), (0.02, d)), "right": ((w / 2, 0), (0.02, d))}
+    for side, kind in f.it.get("sides", {}).items():
+        (cx, cy), (sx, sy) = edges[side]
+        if kind == "glass":
+            f.part((cx, cy, 0.55), (sx, sy, 1.0), "glass", 0.002)
+            f.part((cx, cy, 1.07), (max(sx, 0.04), max(sy, 0.04), 0.04), "frame", 0.004)  # top rail
+        else:
+            f.part((cx, cy, CEILING / 2), (max(sx, 0.15), max(sy, 0.15), CEILING), "plaster", 0.002)
+    lx = f.it.get("laundry")
+    if lx is not None:  # partition at local x = lx; laundry between the left end and it
+        f.part((lx, 0, CEILING / 2), (0.1, d, CEILING), "plaster", 0.002)
+        x0 = -w / 2 + 0.05
+        f.part((x0 + 0.32, d / 2 - 0.33, 0.43), (0.6, 0.6, 0.85), "ceramic", 0.02)  # washing machine
+        f.cyl((x0 + 0.32, d / 2 - 0.64, 0.55), 0.17, 0.02, "steel")  # door ring
+        f.cyl((x0 + 0.32, d / 2 - 0.645, 0.55), 0.14, 0.02, "black_glass")
+        f.part((x0 + 0.98, d / 2 - 0.27, 0.43), (0.6, 0.5, 0.86), "oak_light", 0.004)  # sink cabinet
+        f.part((x0 + 0.98, d / 2 - 0.27, 0.875), (0.62, 0.52, 0.03), "ceramic", 0.004)
+        f.cyl((x0 + 0.98, d / 2 - 0.08, 1.0), 0.012, 0.22, "steel")
+
+
+def stair(f):
+    """U-shaped (dog-leg) stair: flight 1 along local +x on the -y half, half-landing at the +x end, flight 2 back along -x
+    on the +y half, landing slab where flight 2 arrives (size: [run + landing, 2 flights, rise]). Between the flights either
+    a thin spine wall, or with eye=<m> an open well with a steel balustrade, so the flights above show when looking up."""
+    w, d, rise = f.w, f.d, f.h
+    run, n = f.it.get("run", 2.1), f.it.get("steps", 12)
+    eye = f.it.get("eye", 0.0)
+    fw = (d - (eye or 0.1)) / 2
+    t, r = run / n, rise / 2 / n
+    x0 = -w / 2
+    mat = f.it.get("finish", "floor_cream")
+    # open_below: the flight from the floor underneath shows through a stairwell opening, so flight 2 and the half-landing
+    # hang on a sloped 20 cm plastered concrete soffit (like a real cast stair) with headroom under them instead of solid
+    # blocks; hang: flight 1 hangs too (a flight stacked in the open stairwell above the ground floor)
+    slab, hang = bool(f.it.get("open_below") or f.it.get("hang")), bool(f.it.get("hang"))
+    T, TOP = 0.2, 0.03  # soffit thickness square to the slope; stone finish on landings
+
+    def shear(ob, lx, ly, k):
+        """Tilt a box built level along the flight: z grows by k per metre of local x from its centre (lx, ly)."""
+        (cx, cy), c, s = f.at(lx, ly), math.cos(f.rot), math.sin(f.rot)
+        for v in ob.data.vertices:
+            v.co.z += ((v.co.x - cx) * c + (v.co.y - cy) * s) * k
+
+    def soffit(xa, za, xb, zb, y):
+        """Sloped plaster slab under a flight: top face along the step nosings' feet, from (xa, za) to (xb, zb)."""
+        tv = T * math.hypot(xb - xa, zb - za) / abs(xb - xa)
+        ob = f.part(((xa + xb) / 2, y, (za + zb) / 2 - tv / 2), (abs(xb - xa), fw, tv), "plaster", 0.0)
+        shear(ob, (xa + xb) / 2, y, (zb - za) / (xb - xa))
+
+    def landing(cx, cy, sx, sy, ztop, z0):
+        """Stone-topped landing from z0 up to ztop: plaster body under a 3 cm stone finish when it hangs."""
+        if z0 > 0.01 or hang:
+            f.part((cx, cy, (z0 + ztop - TOP) / 2), (sx, sy, ztop - TOP - z0), "plaster", 0.002)
+            f.part((cx, cy, ztop - TOP / 2), (sx, sy, TOP), mat, 0.003)
+        else:
+            f.part((cx, cy, ztop / 2), (sx, sy, ztop), mat, 0.003)
+
+    y1, y2 = -d / 2 + fw / 2, d / 2 - fw / 2  # flight centre lines
+    for k in range(n):
+        h1 = (k + 1) * r
+        b1 = k * r - 0.02 if hang else 0
+        f.part((x0 + (k + 0.5) * t, y1, (h1 + b1) / 2), (t, fw, h1 - b1), mat, 0.003)
+        h2 = rise / 2 + (k + 1) * r
+        b2 = h2 - r - 0.02 if slab else 0
+        f.part((x0 + run - (k + 0.5) * t, y2, (h2 + b2) / 2), (t, fw, h2 - b2), mat, 0.003)
+    if hang:
+        soffit(x0, 0, x0 + run, rise / 2, y1)
+    if slab:
+        soffit(x0 + run, rise / 2, x0, rise, y2)
+    landing(x0 + run + (w - run) / 2, 0, w - run, d, rise / 2, rise / 2 - T if slab else 0)  # half-landing
+    if slab and not eye:  # steel guard rail along the drop at the far end of the opening
+        gx, ya, yb = x0 + run - 0.03, 0.08, d / 2 - 0.03
+        f.part((gx, (ya + yb) / 2, 1.0), (0.05, yb - ya, 0.04), "frame", 0.01)
+        for i in range(6):
+            f.part((gx, ya + (yb - ya) * i / 5, 0.5), (0.025, 0.025, 1.0), "frame", 0.0)
+    if eye:  # balustrade on the inner edge of both flights: sloped rail 90 cm over the nosings, one bar per step
+        sl = rise / 2 / run
+        for y, flight in ((-eye / 2 - 0.03, 1), (eye / 2 + 0.03, 2)):
+            rail = (lambda x: (x - x0) * sl + 0.9) if flight == 1 else (lambda x: rise - (x - x0) * sl + 0.9)
+            ob = f.part((x0 + run / 2, y, rail(x0 + run / 2)), (run + 0.04, 0.045, 0.045), "frame", 0.0)
+            shear(ob, x0 + run / 2, y, sl if flight == 1 else -sl)
+            for i in range(n):
+                xb = x0 + (i + 0.5) * t
+                zs = (i + 1) * r if flight == 1 else rise / 2 + (n - i) * r
+                f.part((xb, y, (zs + rail(xb)) / 2), (0.016, 0.016, rail(xb) - zs), "frame", 0.0)
+        cap = x0 - 0.02  # short rail across the top of the well at the upper landing
+        f.part((cap, 0, rise + 0.9), (0.045, eye + 0.1, 0.045), "frame", 0.0)
+        for yy in (-eye / 4, eye / 4):
+            f.part((cap, yy, rise + 0.45), (0.016, 0.016, 0.9), "frame", 0.0)
+    else:
+        f.part((x0 + run / 2, 0, rise / 2 + 0.5), (run, 0.1, rise + 1.0), "plaster", 0.002)  # spine wall
+    landing(x0 - 0.62, 0, 1.25, d, rise, rise - 0.2)  # upper-floor landing
+    if f.it.get("steplights"):  # modern recessed LED step lights in the outer walls, every second step of each flight
+        for k in range(1, n, 2):
+            f.part((x0 + (k + 0.5) * t, -d / 2 + 0.004, (k + 1) * r + 0.25), (0.16, 0.008, 0.05), "led", 0.0)
+            f.part((x0 + run - (k + 0.5) * t, d / 2 - 0.004, rise / 2 + (k + 1) * r + 0.25), (0.16, 0.008, 0.05), "led", 0.0)
+    for side in ((-1, 1) if f.it.get("rails", True) else ()):  # black steel handrail on the outer walls, 90 cm over the nosings
+        y = side * (d / 2 - 0.04)
+        ob = f.part((x0 + run / 2, y, rise / 2 * (0.5 if side < 0 else 1.5) + 0.9), (run, 0.04, 0.04), "frame", 0.0)
+        shear(ob, x0 + run / 2, y, -side * rise / 2 / run)
+
+
+def slat_wall(f):
+    """Modern feature wall: vertical light-oak slats on a dark backing (matches the oak facade panels and flat joinery)."""
+    f.part((0, -f.d / 2 + 0.006, f.h / 2), (f.w, 0.012, f.h), "black_wood", 0.0)  # backing on local -y = against the wall
+    n = max(3, round(f.w / 0.1))
+    for k in range(n):
+        f.part((-f.w / 2 + f.w / n * (k + 0.5), 0, f.h / 2), (f.w / n * 0.55, f.d - 0.012, f.h), "oak_light", 0.003)
+    if f.it.get("framed"):  # solid oak edges so the panel reads as one built-in piece, also seen from the side
+        for sx in (-1, 1):
+            f.part((sx * (f.w / 2 + 0.015), 0, f.h / 2), (0.03, f.d, f.h + 0.03), "oak_light", 0.002)
+        f.part((0, 0, f.h + 0.015), (f.w + 0.06, f.d, 0.03), "oak_light", 0.002)
+
+
+def art(f):
+    """Framed abstract canvas hung on a wall (centre height = item z): thin black frame, off-white canvas, soft colour blocks."""
+    w, d, h, z = f.w, f.d, f.h, f.it.get("z", 1.6)
+    f.part((0, 0, z), (w, d, h), "black", 0.003)
+    f.part((0, -d / 2, z), (w - 0.04, 0.006, h - 0.04), "white_linen", 0.001)
+    for bx, bz, bw, bh, m in ((-0.18, 0.08, 0.34, 0.5, "linen_dark"), (0.12, -0.1, 0.3, 0.42, "rug_navy"),
+                              (0.26, 0.2, 0.16, 0.16, "brass"), (-0.05, -0.22, 0.42, 0.08, "oak")):
+        f.part((bx * w, -d / 2 - 0.004, z + bz * h), (bw * w, 0.004, bh * h), m, 0.0)
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_")

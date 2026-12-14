@@ -6,3 +6,4 @@ web/media/
 .vercel/
 .DS_Store
 __pycache__/
+.netlify/

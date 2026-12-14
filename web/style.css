@@ -7,7 +7,9 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
-  font: 15px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; overflow: hidden; }
+  font: 15px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; overflow: hidden;
+  overscroll-behavior: none; -webkit-text-size-adjust: 100%; } /* no rubber-band or page slide behind the tour */
+button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 main, .view { position: fixed; inset: 0; }
 .view[hidden] { display: none; }
 
@@ -28,13 +30,21 @@ main, .view { position: fixed; inset: 0; }
 .tools button[aria-pressed="true"] { background: var(--ink); color: #111; }
 .tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.spot { display: block; width: 100%; height: 100%; border-radius: 50%; cursor: pointer;
-  border: 2px solid rgba(255,255,255,.85); background: rgba(255,255,255,.18); box-shadow: 0 0 6px rgba(0,0,0,.35);
+.spot { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; cursor: pointer;
+  border: 3px solid #fff; background: rgba(255,255,255,.28); box-shadow: 0 0 10px rgba(0,0,0,.45), inset 0 0 6px rgba(0,0,0,.2);
   transition: background .15s; }
 .spot:hover { background: rgba(255,255,255,.55); }
+.spot.stairs { display: grid; place-items: center; border-radius: 50%; background: rgba(29,29,31,.72); color: #fff;
+  font: 700 30px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; border-width: 3px; }
+.spot.stairs:hover { background: rgba(29,29,31,.92); }
+.spot::after { content: ""; position: absolute; inset: -16px -12px; } /* bigger tap area than the ring */
 
-#doll-canvas { width: 100%; height: 100%; display: block; }
-.hint { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); margin: 0; font-size: 13px; opacity: .7;
+#doll[hidden] { display: none; }
+#doll { display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; }
+#doll-stage { position: relative; width: min(100%, calc((100vh - 120px) * var(--doll-ratio, 1.6))); aspect-ratio: var(--doll-ratio, 1.6); }
+#doll-img { width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
+#doll-pins { position: absolute; inset: 0; }
+.hint { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); margin: 0; font-size: 13px; opacity: .7;
   white-space: nowrap; }
 
 #plan { display: grid; place-items: center; padding: 70px 16px 84px; background: #ece7df; }
@@ -60,4 +70,24 @@ body:not(.embed) .rooms { top: 52px; }
 @media (max-width: 600px) { .embed .room { display: none; } }
 .back { margin-left: auto; pointer-events: auto; color: var(--ink); text-decoration: none; font-weight: 600; white-space: nowrap;
   background: var(--glass); padding: 6px 12px; border-radius: 999px; }
+.exit { background: #1d1d1f; color: #fff; }
+.exit + .back { margin-left: 8px; }
 body:not(.embed) .rooms { top: 56px; }
+
+/* hide the Netlify free-plan badge on client tours */
+#nl-badge-frame{display:none!important}
+
+/* phones: one slim header row, room bar right under it, no room label colliding with the mode buttons
+   (the dark pill in the room bar already says where you are) */
+@media (max-width: 600px) {
+  .bar { padding: max(10px, env(safe-area-inset-top)) 12px 10px; gap: 8px; align-items: center; }
+  .brand, .title { display: none; }
+  .back { font-size: 13px; padding: 7px 12px; }
+  .exit { margin-left: 0; }
+  .exit + .back { margin-left: auto; }
+  body:not(.embed) .rooms { top: calc(max(10px, env(safe-area-inset-top)) + 42px); }
+  .rooms { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .rooms button { scroll-snap-align: center; }
+  .room { display: none; }
+}

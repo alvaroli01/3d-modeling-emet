@@ -10,12 +10,13 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+import bmesh
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402  (bundled with Blender)
 from mathutils import Vector  # noqa: E402
 
 from blender import furniture, materials as mt  # noqa: E402
-from blender.mesh import box, prism  # noqa: E402
+from blender.mesh import box, cylinder, prism  # noqa: E402
 from plan.geometry import joint_ext, offset_polygon, piece_box, wall_pieces  # noqa: E402
 from plan.validate import load_plan, point_in_polygon, validate  # noqa: E402
 
@@ -74,6 +75,14 @@ def make_materials(assets):
         "frame": mt.metal("frame", (0.03, 0.03, 0.03), rough=0.4),
         "glass": mt.glass("glass"),
         "door": mt.paint("door", (0.85, 0.85, 0.83), rough=0.35),  # client: white lacquered interior doors
+        # Client 2 show-flat finishes: polished cream marble floor, light oak joinery, beige granite, gold, navy rug
+        "floor_cream": mt.pbr("floor_cream", a("stone_beige"), 1.6, tint=(1.12, 1.08, 1.02), rough_mul=0.18),
+        "bath_beige": mt.pbr("bath_beige", a("stone_beige"), 1.2, tint=(1.05, 1.0, 0.92), rough_mul=1.0),  # matte: 0.3 and 0.7 still mirrored the vanity and backlit mirror
+        "oak_light": mt.pbr("oak_light", a("wood_oak"), s("wood_oak"), tint=(1.2, 1.08, 0.92), rough_mul=0.8),
+        "granite_beige": mt.pbr("granite_beige", a("stone_beige"), 0.8, tint=(0.8, 0.74, 0.64), rough_mul=0.35),
+        "black_wood": mt.paint("black_wood", (0.025, 0.025, 0.027), rough=0.35),
+        "gold": mt.metal("gold", (0.85, 0.66, 0.36), rough=0.25),
+        "rug_navy": mt.pbr("rug_navy", a("linen"), 0.25, tint=(0.07, 0.1, 0.24), normal_strength=2.0, desaturate=True),
     }
 
 
@@ -96,13 +105,48 @@ def outline(plan):
 def build_shell(plan, M, C):
     ceiling = plan["ceiling"]
     loop = outline(plan)
-    prism("floor_slab", loop, -0.2, 0.0, M["stone"], C["Floors"])
-    prism("ceiling_slab", loop, ceiling, ceiling + 0.2, M["ceiling"], C["Ceilings"])
+    prism("floor_slab", loop, -0.2, 0.0, M["plaster"], C["Floors"])  # cut edges at stairwells read as plaster, not red slab
+    cslab = prism("ceiling_slab", loop, ceiling, ceiling + 0.2, M["ceiling"], C["Ceilings"])
+    shaft = plan.get("shaft")  # open stairwell: no ceiling over the flights, its walls rise to a roof slab with the storeys' flights stacked inside
+    if shaft:
+        cut = prism("shaft_cut", shaft["open"], ceiling - 1.0, ceiling + 1.0, M["stone"], C["Ceilings"])
+        mod = cslab.modifiers.new("shaft", "BOOLEAN")
+        mod.operation, mod.object = "DIFFERENCE", cut
+        bpy.context.view_layer.objects.active = cslab
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        bpy.data.objects.remove(cut)
+        rect, top = shaft["walls"], shaft["top"]
+        for i, ((ax, ay), (bx, by)) in enumerate(zip(rect, rect[1:] + rect[:1])):  # walls just outside the rectangle
+            ln, ang = math.hypot(bx - ax, by - ay), math.atan2(by - ay, bx - ax)
+            cx, cy = (ax + bx) / 2 + 0.1 * math.sin(ang), (ay + by) / 2 - 0.1 * math.cos(ang)
+            box(f"shaft_wall_{i}", (cx, cy, (ceiling + top) / 2), (ln + 0.4, 0.2, top - ceiling), ang, M["plaster"], C["Walls"])
+        roof = prism("shaft_roof", rect, top, top + 0.2, M["ceiling"], C["Ceilings"])
+        if shaft.get("skylight"):  # daylight falling down the stairwell from the roof
+            cut = prism("sky_cut", shaft["skylight"], top - 1.0, top + 1.0, M["stone"], C["Ceilings"])
+            mod = roof.modifiers.new("sky", "BOOLEAN")
+            mod.operation, mod.object = "DIFFERENCE", cut
+            bpy.context.view_layer.objects.active = roof
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+            bpy.data.objects.remove(cut)
+            prism("skylight_glass", shaft["skylight"], top + 0.17, top + 0.18, M["glass"], C["Openings"])
     floor_mat = {"wood": M["wood_floor"]}
     for r in plan["rooms"]:  # stone is the slab itself; other rooms get an overlay that runs under the walls
         mat = M[r["floor_finish"]] if "floor_finish" in r else floor_mat.get(r["floor"])
         if mat:
             prism(f"floor_{r['id']}", offset_polygon(r["polygon"], 0.04), 0.0, 0.004, mat, C["Floors"])
+    for i, poly in enumerate(plan.get("voids", [])):  # stairwell openings: the flight from the floor below shows through
+        cut = prism(f"void_{i}", poly, -1.0, 1.0, M["stone"], C["Floors"])
+        for ob in [o for o in C["Floors"].objects if o.name.startswith("floor_")]:
+            mod = ob.modifiers.new(f"void_{i}", "BOOLEAN")
+            mod.operation, mod.object = "DIFFERENCE", cut
+            bpy.context.view_layer.objects.active = ob
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        bpy.data.objects.remove(cut)
+    if plan.get("voids"):  # the storey below, seen through the opening: plaster walls round the footprint and a floor
+        for i, ((ax, ay), (bx, by)) in enumerate(zip(loop, loop[1:] + loop[:1])):
+            box(f"below_wall_{i}", ((ax + bx) / 2, (ay + by) / 2, -1.7), (math.hypot(bx - ax, by - ay) + 0.2, 0.2, 3.0),
+                math.atan2(by - ay, bx - ax), M["plaster"], C["Walls"])
+        prism("below_floor", loop, -3.2, -3.0, M["floor_cream"], C["Floors"])
 
     bath_mats, baths = [], []  # (polygon, material slot) for each bathroom's wall finish
     for r in plan["rooms"]:
@@ -117,6 +161,15 @@ def build_shell(plan, M, C):
             ob = box(f"wall_{w['id']}_{i}", b["center"], b["size"], b["rot_z"], M["plaster"], C["Walls"], bevel=0.003)
             for m in bath_mats:
                 ob.data.materials.append(m)
+            if baths:  # a wall shared by a bathroom and another room: split it where the bathroom ends, so tile stays inside
+                bm = bmesh.new()
+                bm.from_mesh(ob.data)
+                d = (math.cos(b["rot_z"]), math.sin(b["rot_z"]), 0)
+                for bp, _ in baths:
+                    for x, y in bp:
+                        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(x, y, 0), plane_no=d)
+                bm.to_mesh(ob.data)
+                bm.free()
             for poly in ob.data.polygons:  # faces looking into a bathroom take that bathroom's wall finish
                 probe = poly.center + poly.normal * 0.08
                 slot = next((i for bp, i in baths if point_in_polygon((probe.x, probe.y), bp)), None)
@@ -135,6 +188,7 @@ def build_shell(plan, M, C):
 
 def build_openings(plan, M, C):
     walls = {w["id"]: w for w in plan["walls"]}
+    door_mat = M[plan.get("door_finish", "door")]  # client 2: oak doors
     for o in plan["openings"]:
         w = walls[o["wall"]]
         length = math.dist(w["a"], w["b"])
@@ -168,13 +222,39 @@ def build_openings(plan, M, C):
             hx, hy = w["a"][0] + ux * ho, w["a"][1] + uy * ho
             leaf = o["width"] - 0.04
             for dx in (-o["width"] / 2 - 0.03, o["width"] / 2 + 0.03):  # white frame (jambs and head) matching the door
-                box(f"{o['id']}_jamb{dx > 0:d}", (cx + ux * dx, cy + uy * dx, z1 / 2), (0.06, w["thickness"] + 0.03, z1), rot, M["door"], C["Openings"], 0.002)
-            box(o["id"] + "_head", (cx, cy, z1 + 0.03), (o["width"] + 0.12, w["thickness"] + 0.03, 0.06), rot, M["door"], C["Openings"], 0.002)
-            if o["id"] == "door_entry":
-                box(o["id"] + "_leaf", (cx, cy, z1 / 2), (leaf, 0.045, z1 - 0.01), rot, M["walnut"], C["Openings"], 0.002)  # entry door matches the walnut kitchen
-            else:
-                box(o["id"] + "_leaf", (hx + nx * leaf / 2, hy + ny * leaf / 2, z1 / 2), (leaf, 0.04, z1 - 0.01),
-                    rot + math.pi / 2, M["door"], C["Openings"], 0.002)
+                box(f"{o['id']}_jamb{dx > 0:d}", (cx + ux * dx, cy + uy * dx, z1 / 2), (0.06, w["thickness"] + 0.03, z1), rot, door_mat, C["Openings"], 0.002)
+            box(o["id"] + "_head", (cx, cy, z1 + 0.03), (o["width"] + 0.12, w["thickness"] + 0.03, 0.06), rot, door_mat, C["Openings"], 0.002)
+            # front doors (walnut) are shut, or stand "ajar" by that many degrees (building walk: about to go in)
+            front = o["id"] == "door_entry" or o.get("closed") or "ajar" in o
+            ang = math.radians(o.get("ajar", 0)) if front else math.radians(o.get("open", 90))
+            if front:  # a shut or ajar leaf hangs right at the jamb
+                ho = o["offset"] + (o["width"] - 0.02 if o.get("hinge") == "b" else 0.02)
+                hx, hy = w["a"][0] + ux * ho, w["a"][1] + uy * ho
+            e = -1 if o.get("hinge") == "b" else 1  # shut leaf runs from the hinge along +-u
+            dx, dy = ux * e * math.cos(ang) + nx * math.sin(ang), uy * e * math.cos(ang) + ny * math.sin(ang)
+            t = 0.045 if front else 0.04
+            box(o["id"] + "_leaf", (hx + dx * leaf / 2, hy + dy * leaf / 2, z1 / 2), (leaf, t, z1 - 0.01),
+                math.atan2(dy, dx), M["walnut"] if front else door_mat, C["Openings"], 0.002)  # entry doors match the walnut kitchen
+            if "ajar" in o:  # a glimpse of the flat behind an ajar front door: 1.6 m of hallway, not open sky
+                for nm, (a0, a1, b0, b1, z0_, z1_) in {"floor": (-0.7, 0.7, 0.1, 1.7, -0.05, 0.0), "back": (-0.7, 0.7, 1.6, 1.7, 0, 2.7),
+                                                     "sideL": (-0.8, -0.7, 0.1, 1.7, 0, 2.7), "sideR": (0.7, 0.8, 0.1, 1.7, 0, 2.7),
+                                                     "ceil": (-0.8, 0.8, 0.1, 1.7, 2.7, 2.75)}.items():
+                    ca, cb = (a0 + a1) / 2, (b0 + b1) / 2
+                    box(f"{o['id']}_vest_{nm}", (cx + ux * ca + nx * cb, cy + uy * ca + ny * cb, (z0_ + z1_) / 2),
+                        (a1 - a0, b1 - b0, z1_ - z0_), rot, M["marble"] if nm == "floor" else M["plaster"], C["Openings"])
+            # handle on both faces: steel plate + lever pointing back to the hinge, 1 m up near the free edge
+            px, py = hx + dx * (leaf - 0.07), hy + dy * (leaf - 0.07)
+            mx, my = -dy, dx
+            for sgn in (1, -1):
+                off = sgn * (t / 2 + 0.004)
+                box(f"{o['id']}_plate{sgn > 0:d}", (px + mx * off, py + my * off, 1.0), (0.045, 0.008, 0.2 if front else 0.15),
+                    math.atan2(dy, dx), M["steel"], C["Openings"], 0.002)
+                off = sgn * (t / 2 + 0.04)
+                box(f"{o['id']}_lever{sgn > 0:d}", (px - dx * 0.05 + mx * off, py - dy * 0.05 + my * off, 1.03), (0.13, 0.018, 0.02),
+                    math.atan2(dy, dx), M["steel"], C["Openings"], 0.004)
+                off = sgn * (t / 2 + 0.02)
+                box(f"{o['id']}_neck{sgn > 0:d}", (px + mx * off, py + my * off, 1.03), (0.018, 0.04, 0.018),
+                    math.atan2(dy, dx), M["steel"], C["Openings"], 0.002)
 
 
 def sun_in_hdri(path):
@@ -232,8 +312,15 @@ def build_light(plan, assets, C):
             light.shape, light.size, light.size_y = "RECTANGLE", 0.8, 0.8
             light.energy, light.color = (12 + 3 * area) * 2.2 / len(spots), WARM
             ob = bpy.data.objects.new(f"ceil_{r['id']}_{i}", light)
-            ob.location = (x, y, plan["ceiling"] - 0.01)
+            ob.location = (*r.get("light_at", (x, y)), r.get("light_z", plan["ceiling"]) - 0.01)
             C["Lights"].objects.link(ob)
+    for i, (x, y, z) in enumerate(plan.get("lamps", [])):  # flush opal ceiling lamp + its light (stairwell, one per storey)
+        cylinder(f"lamp_{i}", (x, y, z - 0.02), 0.16, 0.04, bpy.data.materials["opal"], C["Lights"])
+        light = bpy.data.lights.new(f"lamp_{i}", "AREA")
+        light.shape, light.size, light.energy, light.color = "DISK", 0.3, 40, WARM
+        ob = bpy.data.objects.new(f"lamp_{i}", light)
+        ob.location = (x, y, z - 0.045)
+        C["Lights"].objects.link(ob)
     return elev
 
 

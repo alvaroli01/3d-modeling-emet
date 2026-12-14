@@ -93,5 +93,10 @@
     "id": "4267dc93-5acb-40d3-93e1-e2ece7f3e5af",
     "name": "HM Embody Chair Graphite/Black",
     "license": "royalty_free"
+  },
+  "toilet": {
+    "id": "f87576e2-992a-414d-bcd2-e486726af3a5",
+    "name": "toilet",
+    "license": "royalty_free"
   }
 }

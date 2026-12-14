@@ -29,8 +29,8 @@
 
   <main>
     <div id="walk" class="view" aria-label="Recorrido 360°"></div>
-    <div id="doll" class="view" hidden aria-label="Vista maqueta 3D"><canvas id="doll-canvas"></canvas>
-      <p class="hint">Arrastra para girar · doble clic en un punto para entrar</p></div>
+    <div id="doll" class="view" hidden aria-label="Vista maqueta 3D"><div id="doll-stage"><img id="doll-img" alt="Maquette 3D" draggable="false"><div id="doll-pins"></div></div>
+      <p class="hint">Arrastra para girar · toca un punto para entrar</p></div>
     <div id="plan" class="view" hidden aria-label="Plano">
       <div class="plan-wrap"><img id="plan-img" alt="Plano de la vivienda"><div id="plan-dots"></div></div>
     </div>

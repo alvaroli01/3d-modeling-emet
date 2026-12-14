@@ -12,17 +12,19 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from blender.gpu import use_gpu  # noqa: E402
+from blender.cutaway import cutaway, studio  # noqa: E402
 from mathutils import Vector
 
 p = argparse.ArgumentParser()
 p.add_argument("outdir")
-p.add_argument("--px-per-m", type=int, default=80)
+p.add_argument("--px-per-m", type=int, default=110)
 p.add_argument("--samples", type=int, default=64)
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 scene = bpy.context.scene
 use_gpu()
-bpy.data.collections["Ceilings"].hide_render = True
+cutaway()  # no ceilings, coves, pendants or lamp squares over the rooms
+studio(sun_elev=62, sun_az=-35, strength=0.8)  # soft daylight with short real wall shadows
 walls = [o for o in bpy.data.collections["Walls"].objects]
 pts = [o.matrix_world @ Vector(c) for o in walls for c in o.bound_box]
 margin = 0.5
@@ -42,7 +44,7 @@ scene.render.resolution_y = round((y1 - y0) * a.px_per_m)
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "JPEG"
 scene.render.image_settings.quality = 90
-scene.cycles.samples = a.samples
+scene.cycles.samples, scene.cycles.use_denoising = a.samples, True
 os.makedirs(a.outdir, exist_ok=True)
 scene.render.filepath = os.path.join(os.path.abspath(a.outdir), "floorplan.jpg")
 bpy.ops.render.render(write_still=True)
